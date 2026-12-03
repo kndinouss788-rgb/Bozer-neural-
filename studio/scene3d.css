@@ -2,3 +2,4 @@
 
 .asset-list{display:grid;gap:5px;max-height:150px;overflow:auto}.asset-row{display:flex;gap:4px;align-items:center}.asset-select,.asset-remove{border:1px solid #dfe6e9;background:#fff;border-radius:7px;color:#65747d;padding:6px 7px;font:inherit;font-size:9px}.asset-select{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asset-remove{color:#a66d6a}.tools input[type=range]{width:100%;accent-color:#75858f}.tools small{font-size:9px;color:#87949b}
 .mini-label{display:block;margin-top:5px}#animationClipSelect{width:100%;border:1px solid #dfe6e9;border-radius:8px;background:#fff;color:#596a74;padding:8px;font:inherit;font-size:9px}.tools button:disabled{opacity:.4;cursor:not-allowed}
+/* Character blockout and animation controls */
