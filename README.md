@@ -47,3 +47,8 @@ La 3D charge Three.js depuis un CDN : connexion internet et navigateur WebGL req
 ## Direction artistique
 
 Futur 2050 lumineux et humain : architecture blanche/perlée, verre, jardins, montagnes, forêts et technologie discrète. Les personnages doivent rester naturels et expressifs. Les décisions validées du canon sont conservées dans [project/canon.json](project/canon.json).
+
+
+## Première scène de développement visuel
+
+L'atelier 3D contient un preset **« Créer le plan d'ouverture : Aren + cité 2050 »**. Il crée une première proposition de blocage 3D d'Aren avant son éveil, la cité blanche végétalisée et deux positions de caméra pour tester un reveal d'ouverture. C'est une base de prévisualisation, pas un modèle de personnage final ni un décor de long métrage terminé. Voir [la fiche visuelle d'Aren](project/visual-development/aren-first-pass.md) et [la fiche de la cité](project/visual-development/city-2050-first-pass.md).

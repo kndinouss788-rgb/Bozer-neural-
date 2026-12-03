@@ -63,3 +63,8 @@ Ne pas annoncer une fonction comme disponible avant son implémentation et ses t
 - Utiliser la 2D pour les personnages dessinés, expressions et effets traditionnels.
 - Préserver le futur 2050 lumineux : architecture blanche/perlée, nature intégrée et technologie discrète.
 - Valider les éléments du canon avant de les traiter comme définitifs.
+
+
+## Premier plan de préproduction
+
+Le preset « Créer le plan d'ouverture : Aren + cité 2050 » construit un premier blocage 3D avec le héros avant son éveil et une cité lumineuse végétalisée. Deux positions de caméra préchargées permettent de prévisualiser une révélation de décor. Les silhouettes, proportions, détails de costume et l'architecture restent à affiner et valider. Ce preset ne prétend pas être une animation finalisée.
