@@ -1,55 +1,59 @@
-# Pipeline de production 2D
+# Pipeline de production hybride 2D + 3D
 
-Ce document définit la manière dont le studio doit évoluer vers la fabrication d'un épisode, puis d'un long métrage. Il sert de feuille de route : une étape est considérée terminée seulement lorsqu'elle existe dans le logiciel et a été vérifiée.
+Ce document est la feuille de route technique et artistique. Une étape est terminée uniquement lorsqu'elle existe dans le logiciel et a été vérifiée.
 
-## Pipeline visé
+## Répartition des techniques
 
-1. **Scénario** — histoire, scènes, dialogues, motivations et continuité.
-2. **Design** — modèles des personnages, expressions, costumes, accessoires et décors.
-3. **Storyboard** — choix des plans et des actions, dessin des moments importants.
-4. **Animatique** — assemblage du storyboard dans l'ordre, avec une durée approximative pour chaque plan.
-5. **Layout** — cadrage, perspective, position des personnages et décors.
-6. **Animation clé** — poses principales qui portent l'action et l'émotion.
-7. **Intervallage** — dessins intermédiaires qui rendent le mouvement fluide.
-8. **Clean-up** — traits propres et cohérents avec les modèles.
-9. **Couleur et décors** — aplats, ombres, arrière-plans et séparation des éléments.
-10. **Compositing** — assemblage des plans, effets visuels et cohérence de l'image.
-11. **Son et montage** — dialogues, bruitages, ambiances, montage et export final.
+- **2D** : dessin des personnages, expressions, poses, animation traditionnelle, effets dessinés et retouches.
+- **3D** : volumes de décors, architecture, accessoires, layout, perspective, éclairage et caméra.
+- **Compositing** : réunion des rendus 3D et des éléments 2D dans le même plan.
 
-## Fonctions présentes dans l'atelier v1
+## Pipeline de production visé
 
+1. Scénario, dialogues et continuité.
+2. Design des personnages, costumes, accessoires et lieux.
+3. Storyboard et découpage des plans.
+4. Animatique et rythme de séquence.
+5. Layout 3D : décors, volumes, placement des personnages et cadrage.
+6. Modèles 2D/3D selon les besoins du plan.
+7. Animation clé, intervallages 2D et animation 3D.
+8. Clean-up, matériaux, textures et couleurs.
+9. Éclairage, caméra et effets visuels.
+10. Compositing 2D/3D.
+11. Dialogues, bruitages, musique autorisée et montage.
+12. Export master et déclinaisons.
+
+## Modules réellement présents
+
+### Atelier 2D
 - Toile 1280 × 720.
-- Dessin tactile et au stylet, pinceau, gomme et formes simples.
-- Images indépendantes dans une chronologie.
-- Duplication d'une image, réorganisation et suppression.
-- Pelure d'oignon pour comparer les poses voisines.
-- Lecture à plusieurs cadences.
-- Nom et notes par image.
-- Sauvegarde locale et export/import JSON.
-- Export PNG, planche de prévisualisation et vidéo WebM silencieuse si le navigateur la prend en charge.
+- Dessin tactile/stylet, pinceau, gomme et formes.
+- Chronologie, duplication, réorganisation et pelure d'oignon.
+- Lecture jusqu'à 24 fps et storyboard par image.
+- Sauvegarde locale et exports JSON, PNG, planche et WebM silencieuse selon navigateur.
 
-## Étapes de construction restantes
+### Atelier 3D — fondation
+- Scène Three.js temps réel avec caméra orbitale, grille et éclairage.
+- Ajout cube, sphère et plateforme.
+- Sélection, déplacement, rotation, échelle et renommage.
+- Sauvegarde locale et export GLB.
 
-### Prochaine fondation technique
-- Calques indépendants (personnage, décor, effets).
-- Plusieurs scènes et plans dans une même séquence.
-- Outils de sélection, déplacement, remplissage et transformation.
-- Références visuelles et fiches modèles persistantes.
-- Export d'images pleine résolution en lot.
+## Prochaines étapes de développement
 
-### Production d'épisode
-- Montage d'animatique multi-plans.
-- Gestion des décors réutilisables et des mouvements de caméra.
-- Feuilles de modèles et de poses.
-- Couleur, ombres et compositing.
-- Pistes de dialogues, bruitages et synchronisation labiale.
+1. Calques 2D indépendants par image (personnage, décor, effets).
+2. Gestion des scènes et plans, avec durées et ordre de montage.
+3. Import de modèles GLB, matériaux/textures et bibliothèque d'assets.
+4. Caméra 3D animable et sauvegarde de vues.
+5. Modèles de personnages, rigging et animation 3D.
+6. Liaison du rendu 3D avec les calques et dessins 2D.
+7. Compositing, audio, dialogues, synchronisation labiale et montage.
+8. Exports haute résolution et rendu par lots.
 
-Ne pas présenter ces étapes comme disponibles avant leur implémentation et leurs tests.
+Ne jamais annoncer une fonction comme disponible avant son implémentation et ses tests. La résolution 8K, le rigging complet, l'animation de personnages, la génération automatique d'assets et le montage final restent des objectifs, pas des fonctions actuelles.
 
 ## Règles de production
 
-- Travailler plan par plan et sauvegarder une copie JSON à chaque étape importante.
-- Garder les modèles et proportions des personnages cohérents d'une image à l'autre.
-- Séparer les décisions validées du canon des idées provisoires.
-- Préférer d'abord une animation lisible et expressive à un grand nombre d'images inutiles.
-- Préserver la direction artistique BOZER NEURAL : futur 2050 lumineux, personnages humains et naturels, décors détaillés, technologie discrète.
+- Travailler plan par plan et conserver les projets sources.
+- Garder les modèles et proportions cohérents d'un plan à l'autre.
+- Séparer les éléments validés du canon des idées provisoires.
+- Préserver le futur 2050 lumineux : personnages humains, décors détaillés, nature et technologie discrète.
