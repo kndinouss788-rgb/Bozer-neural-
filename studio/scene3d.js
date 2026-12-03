@@ -80,6 +80,8 @@ const modelInput=document.querySelector('#modelFile');
 const assetList=document.querySelector('#assetList');
 const cameraScrub=document.querySelector('#cameraScrub');
 const cameraKeyCount=document.querySelector('#cameraKeyCount');
+const renderSize=document.querySelector('#renderSize');
+const renderImageBtn=document.querySelector('#renderImageBtn');
 const captureCameraBtn=document.querySelector('#captureCameraBtn');
 const playCameraBtn=document.querySelector('#playCameraBtn');
 function saveAssetIndex(){try{localStorage.setItem(assetStoreKey,JSON.stringify(assetEntries));}catch(e){setStatus('Index asset saturé : exporte la scène GLB.');}}
@@ -137,6 +139,23 @@ async function removeAsset(id){
  const index=assetEntries.findIndex(entry=>entry.id===id);if(index>=0)assetEntries.splice(index,1);
  try{await removeAssetFile(id);}catch(e){console.warn(e);}
  saveAssetIndex();saveLocal();renderAssets();
+}
+function exportRenderImage(){
+ const width=Number(renderSize.value)||1920,height=Math.round(width*9/16);
+ const gl=renderer.getContext(),maxSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+ if(width>maxSize||height>maxSize){setStatus('Cette carte graphique ne peut pas rendre cette résolution.');return;}
+ const oldWidth=renderer.domElement.width,oldHeight=renderer.domElement.height,oldRatio=renderer.getPixelRatio();
+ try{
+  renderer.setPixelRatio(1);renderer.setSize(width,height,false);renderer.render(scene,camera);
+  renderer.domElement.toBlob(blob=>{
+   renderer.setPixelRatio(oldRatio);renderer.setSize(oldWidth/oldRatio,oldHeight/oldRatio,false);renderer.render(scene,camera);
+   if(!blob){setStatus('Le navigateur n’a pas pu créer cette image.');return;}
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bozer-neural-rendu-'+width+'px.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+   setStatus('Rendu PNG '+width+' × '+height+' terminé.');
+  },'image/png');
+ }catch(error){
+  console.error(error);renderer.setPixelRatio(oldRatio);renderer.setSize(oldWidth/oldRatio,oldHeight/oldRatio,false);renderer.render(scene,camera);setStatus('Mémoire insuffisante pour ce rendu. Essaie une résolution inférieure.');
+ }
 }
 function snapshotCamera(){return{position:camera.position.toArray(),target:orbit.target.toArray(),fov:camera.fov};}
 function saveCameraFrames(){try{localStorage.setItem(cameraStoreKey,JSON.stringify(cameraFrames));}catch(e){setStatus('Trajectoire caméra non sauvegardée.');}}
@@ -305,6 +324,7 @@ document.querySelector('#export').addEventListener('click',async()=>{try{
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(objects,true)[0];let root=hit?.object||null;while(root&&root.parent!==scene)root=root.parent;select(root);});
 document.querySelector('#importModelBtn').addEventListener('click',()=>modelInput.click());
+renderImageBtn.addEventListener('click',exportRenderImage);
 playAssetAnimationBtn.addEventListener('click',playAssetAnimation);
 stopAssetAnimationBtn.addEventListener('click',stopAssetAnimation);
 modelInput.addEventListener('change',()=>{const file=modelInput.files?.[0];if(file)importModel(file);modelInput.value='';});
