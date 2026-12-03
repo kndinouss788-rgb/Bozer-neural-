@@ -28,22 +28,35 @@ jobs:
         run: |
           node --check studio/studio.js
           node --check studio/scene3d.js
+          node --check studio/production.js
+          node --check studio/compositor.js
       - name: Check HTML controls referenced by JavaScript
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const html = fs.readFileSync('studio/index.html', 'utf8');
-          const js = fs.readFileSync('studio/studio.js', 'utf8');
-          const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
-          const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
-          const referencedIds = [...js.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
-          const missingIds = [...new Set(referencedIds.filter(id => !ids.includes(id)))];
-          if (duplicateIds.length) throw new Error('Duplicate HTML IDs: ' + duplicateIds.join(', '));
-          if (missingIds.length) throw new Error('Missing HTML IDs: ' + missingIds.join(', '));
-          console.log('HTML IDs verified: ' + referencedIds.length + ' references checked.');
+          const fs = require('node:fs');
+          function verifyIds(htmlPath, jsPath, pattern) {
+            const html = fs.readFileSync(htmlPath, 'utf8');
+            const js = fs.readFileSync(jsPath, 'utf8');
+            const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+            const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+            const refs = [...js.matchAll(pattern)].map(match => match[1]);
+            const missing = [...new Set(refs.filter(id => !ids.includes(id)))];
+            if (duplicates.length) throw new Error(htmlPath + ' duplicate IDs: ' + duplicates.join(', '));
+            if (missing.length) throw new Error(htmlPath + ' missing IDs: ' + missing.join(', '));
+            console.log(htmlPath + ': ' + refs.length + ' element references verified.');
+          }
+          verifyIds('studio/index.html', 'studio/studio.js', /\$\('([^']+)'\)/g);
+          verifyIds('studio/production.html', 'studio/production.js', /\$\('([^']+)'\)/g);
+          verifyIds('studio/compositor.html', 'studio/compositor.js', /\$\('([^']+)'\)/g);
+          verifyIds('studio/scene3d.html', 'studio/scene3d.js', /document\.querySelector\('#([^']+)'\)/g);
           NODE
           test -s studio/studio.css
           test -s studio/scene3d.html
           test -s studio/scene3d.css
           test -s studio/scene3d.js
+          test -s studio/production.html
+          test -s studio/production.css
+          test -s studio/compositor.html
+          test -s studio/compositor.css
           test -s studio/WORKFLOW.md
