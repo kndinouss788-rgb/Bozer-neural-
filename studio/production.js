@@ -62,7 +62,7 @@
   }
   function renderTimeline(){
     elements.timeline.replaceChildren();
-    project.shots.forEach((shot,index)=>{const block=document.createElement('button');block.type='button';block.className='timeline-block '+shot.type;block.style.flexGrow=String(Math.max(.5,shot.duration));block.style.flexBasis='0';block.textContent=String(index+1).padStart(2,'0')+' · '+shot.title;block.title=shot.duration+' secondes';block.addEventListener('click',()=>select(shot.id));elements.timeline.append(block);});
+    project.shots.forEach((shot,index)=>{const block=document.createElement('button');block.type='button';block.className='timeline-block';block.dataset.type=shot.type;block.style.flexGrow=String(Math.max(.5,shot.duration));block.style.flexBasis='0';block.textContent=String(index+1).padStart(2,'0')+' · '+shot.title;block.title=shot.duration+' secondes';block.addEventListener('click',()=>select(shot.id));elements.timeline.append(block);});
     elements.total.textContent=total().toFixed(1)+' secondes · '+(total()*project.fps).toFixed(0)+' images';
   }
   function renderResources(){
