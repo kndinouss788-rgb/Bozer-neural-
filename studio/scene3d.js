@@ -116,11 +116,11 @@ async function importModel(file){
 async function restoreAssets(){
  let metadata=[];try{metadata=JSON.parse(localStorage.getItem(assetStoreKey)||'[]');}catch(e){}
  if(!Array.isArray(metadata))metadata=[];
+ assetEntries.push(...metadata);
  for(const entry of metadata){
   try{
    const cached=await getAssetFile(entry.id);if(!cached?.buffer)continue;
    await new Promise((resolve,reject)=>loader.parse(cached.buffer,'',gltf=>{try{addLoadedAsset(gltf,entry);resolve();}catch(e){reject(e);}},reject));
-   assetEntries.push(entry);
   }catch(error){console.warn('Asset non restauré',entry.name,error);}
  }
  renderAssets();
@@ -173,7 +173,7 @@ function add(kind){
 }
 function saveLocal(){
  const data=objects.filter(o=>o.userData.primitiveKind).map(o=>({name:o.name,kind:o.userData.primitiveKind,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),color:o.material?.color?.getHex?.()||0xd7e2e8}));
- const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?.position.toArray(),rotation:o?.rotation.toArray(),scale:o?.scale.toArray()};});
+ const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale};});
  try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
 }
 function restore(){
