@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const host=document.querySelector('#view');
 const status=document.querySelector('#status');
@@ -32,6 +33,131 @@ const axes=new THREE.AxesHelper(2.5);axes.position.set(0,.02,0);scene.add(axes);
 let selected=null;let serial=1;
 const objects=[];
 const nameInput=document.querySelector('#objectName');
+const loader=new GLTFLoader();
+const assetEntries=[];
+let cameraFrames=[];
+let cameraAnimation=null;
+const cameraStoreKey='bozerNeuralScene3D.camera.v1';
+const assetStoreKey='bozerNeuralScene3D.assets.v1';
+const assetDbName='bozer-neural-asset-library';
+function makeId(){return 'asset-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);}
+function openAssetDb(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponible'));return;}
+  const request=indexedDB.open(assetDbName,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('models'))db.createObjectStore('models',{keyPath:'id'});};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Ouverture IndexedDB impossible'));
+ });
+}
+async function putAssetFile(id,name,buffer){
+ const db=await openAssetDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('models','readwrite');tx.objectStore('models').put({id,name,buffer});
+  tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('Écriture asset impossible'));};
+ });
+}
+async function getAssetFile(id){
+ const db=await openAssetDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('models','readonly'),req=tx.objectStore('models').get(id);
+  req.onsuccess=()=>{const value=req.result||null;db.close();resolve(value);};
+  req.onerror=()=>{db.close();reject(req.error||new Error('Lecture asset impossible'));};
+ });
+}
+async function removeAssetFile(id){
+ const db=await openAssetDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('models','readwrite');tx.objectStore('models').delete(id);
+  tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('Suppression asset impossible'));};
+ });
+}
+const modelInput=document.querySelector('#modelFile');
+const assetList=document.querySelector('#assetList');
+const cameraScrub=document.querySelector('#cameraScrub');
+const cameraKeyCount=document.querySelector('#cameraKeyCount');
+const captureCameraBtn=document.querySelector('#captureCameraBtn');
+const playCameraBtn=document.querySelector('#playCameraBtn');
+function saveAssetIndex(){try{localStorage.setItem(assetStoreKey,JSON.stringify(assetEntries));}catch(e){setStatus('Index asset saturé : exporte la scène GLB.');}}
+function renderAssets(){
+ assetList.replaceChildren();
+ if(!assetEntries.length){const empty=document.createElement('small');empty.textContent='Aucun modèle importé.';assetList.append(empty);return;}
+ assetEntries.forEach(entry=>{
+  const row=document.createElement('div');row.className='asset-row';
+  const selectBtn=document.createElement('button');selectBtn.type='button';selectBtn.className='asset-select';selectBtn.textContent=entry.name;
+  selectBtn.addEventListener('click',()=>{const found=objects.find(o=>o.userData.assetId===entry.id);if(found)select(found);});
+  const removeBtn=document.createElement('button');removeBtn.type='button';removeBtn.className='asset-remove';removeBtn.textContent='×';removeBtn.title='Retirer cet asset';
+  removeBtn.addEventListener('click',()=>removeAsset(entry.id));
+  row.append(selectBtn,removeBtn);assetList.append(row);
+ });
+}
+function addLoadedAsset(gltf,entry){
+ const root=gltf.scene||gltf.scenes?.[0];
+ if(!root)throw new Error('Aucun objet 3D dans ce fichier.');
+ root.name=entry.name;root.userData.assetId=entry.id;root.userData.isImportedAsset=true;
+ root.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+ if(entry.position)root.position.fromArray(entry.position);
+ if(entry.rotation)root.rotation.fromArray(entry.rotation);
+ if(entry.scale)root.scale.fromArray(entry.scale);
+ scene.add(root);objects.push(root);select(root);renderAssets();
+}
+async function importModel(file){
+ if(!file)return;
+ if(!file.name.toLowerCase().endsWith('.glb')){setStatus('Choisis un fichier .glb autonome.');return;}
+ try{
+  const buffer=await file.arrayBuffer(),entry={id:makeId(),name:file.name.replace(/\.glb$/i,'')};
+  await putAssetFile(entry.id,file.name,buffer);
+  loader.parse(buffer,'',gltf=>{
+   try{addLoadedAsset(gltf,entry);assetEntries.push(entry);saveAssetIndex();saveLocal();setStatus(entry.name+' importé dans la bibliothèque locale.');}
+   catch(error){console.error(error);setStatus('Le modèle GLB n’a pas pu être ajouté.');}
+  },error=>{console.error(error);setStatus('Fichier GLB invalide ou non pris en charge.');});
+ }catch(error){console.error(error);setStatus('Import impossible : stockage local indisponible.');}
+}
+async function restoreAssets(){
+ let metadata=[];try{metadata=JSON.parse(localStorage.getItem(assetStoreKey)||'[]');}catch(e){}
+ if(!Array.isArray(metadata))metadata=[];
+ for(const entry of metadata){
+  try{
+   const cached=await getAssetFile(entry.id);if(!cached?.buffer)continue;
+   await new Promise((resolve,reject)=>loader.parse(cached.buffer,'',gltf=>{try{addLoadedAsset(gltf,entry);resolve();}catch(e){reject(e);}},reject));
+   assetEntries.push(entry);
+  }catch(error){console.warn('Asset non restauré',entry.name,error);}
+ }
+ renderAssets();
+ if(metadata.length&&!assetEntries.length)setStatus('Les assets importés ne sont pas disponibles sur cet appareil.');
+}
+async function removeAsset(id){
+ const object=objects.find(o=>o.userData.assetId===id);
+ if(object){scene.remove(object);const index=objects.indexOf(object);if(index>=0)objects.splice(index,1);if(selected===object)select(null);}
+ const index=assetEntries.findIndex(entry=>entry.id===id);if(index>=0)assetEntries.splice(index,1);
+ try{await removeAssetFile(id);}catch(e){console.warn(e);}
+ saveAssetIndex();saveLocal();renderAssets();
+}
+function snapshotCamera(){return{position:camera.position.toArray(),target:orbit.target.toArray(),fov:camera.fov};}
+function saveCameraFrames(){try{localStorage.setItem(cameraStoreKey,JSON.stringify(cameraFrames));}catch(e){setStatus('Trajectoire caméra non sauvegardée.');}}
+function renderCameraTrack(){
+ cameraKeyCount.textContent=cameraFrames.length+' position'+(cameraFrames.length===1?'':'s');
+ cameraScrub.max=String(Math.max(0,cameraFrames.length-1));cameraScrub.value=String(Math.max(0,cameraFrames.length-1));
+ playCameraBtn.disabled=cameraFrames.length<2;
+}
+function applyCameraFrame(frame){
+ if(!frame)return;camera.position.fromArray(frame.position);orbit.target.fromArray(frame.target);camera.fov=frame.fov||42;camera.updateProjectionMatrix();orbit.update();
+}
+function captureCamera(){cameraFrames.push(snapshotCamera());saveCameraFrames();renderCameraTrack();setStatus('Position caméra '+cameraFrames.length+' capturée.');}
+function stopCameraAnimation(){if(cameraAnimation){cancelAnimationFrame(cameraAnimation);cameraAnimation=null;}playCameraBtn.textContent='▶ Lire';}
+function playCamera(){
+ if(cameraAnimation){stopCameraAnimation();return;}if(cameraFrames.length<2)return;
+ const frames=cameraFrames.map(frame=>({position:new THREE.Vector3(...frame.position),target:new THREE.Vector3(...frame.target),fov:frame.fov||42}));
+ const start=performance.now(),duration=Math.max(1500,(frames.length-1)*1800);playCameraBtn.textContent='Ⅱ Arrêter';
+ const tick=now=>{
+  const progress=Math.min(1,(now-start)/duration),scaled=progress*(frames.length-1),index=Math.min(frames.length-2,Math.floor(scaled)),mix=progress===1?1:scaled-index;
+  camera.position.lerpVectors(frames[index].position,frames[index+1].position,mix);orbit.target.lerpVectors(frames[index].target,frames[index+1].target,mix);
+  camera.fov=THREE.MathUtils.lerp(frames[index].fov,frames[index+1].fov,mix);camera.updateProjectionMatrix();orbit.update();renderer.render(scene,camera);
+  if(progress<1)cameraAnimation=requestAnimationFrame(tick);else stopCameraAnimation();
+ };
+ cameraAnimation=requestAnimationFrame(tick);
+}
+function removeCameraFrames(){stopCameraAnimation();cameraFrames=[];saveCameraFrames();renderCameraTrack();setStatus('Trajectoire caméra effacée.');}
 function setStatus(s){status.textContent=s;}
 function select(obj){selected=obj;transform.detach();if(obj){transform.attach(obj);document.querySelector('#selectedName').textContent=obj.name;nameInput.value=obj.name;}else{document.querySelector('#selectedName').textContent='Aucun objet';nameInput.value='';}}
 function add(kind){
@@ -43,23 +169,35 @@ function add(kind){
  const mesh=new THREE.Mesh(geometry,material);
  mesh.name=(kind==='sphere'?'Sphère':kind==='plane'?'Plateforme':'Volume')+' '+serial++;
  mesh.position.set((objects.length%3-1)*2,kind==='plane'?.05:.85,Math.floor(objects.length/3)*2);
- mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);objects.push(mesh);select(mesh);setStatus(mesh.name+' ajouté');saveLocal();
+ mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.primitiveKind=kind;scene.add(mesh);objects.push(mesh);select(mesh);setStatus(mesh.name+' ajouté');saveLocal();
 }
 function saveLocal(){
- const data=objects.map(o=>({name:o.name,geometry:o.geometry.type,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),color:o.material.color.getHex()}));
- try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));setStatus('Scène sauvegardée sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte le projet');}
+ const data=objects.filter(o=>o.userData.primitiveKind).map(o=>({name:o.name,kind:o.userData.primitiveKind,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),color:o.material?.color?.getHex?.()||0xd7e2e8}));
+ const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?.position.toArray(),rotation:o?.rotation.toArray(),scale:o?.scale.toArray()};});
+ try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
 }
 function restore(){
- try{const data=JSON.parse(localStorage.getItem('bozerNeuralScene3D.v1')||'[]');data.forEach(d=>{let g=d.geometry==='SphereGeometry'?new THREE.SphereGeometry(.8,32,24):d.geometry==='PlaneGeometry'?new THREE.BoxGeometry(5,.12,5):new THREE.BoxGeometry(1.6,1.6,1.6);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:d.color,roughness:.62}));m.name=d.name;m.position.fromArray(d.position);m.rotation.fromArray(d.rotation);m.scale.fromArray(d.scale);m.castShadow=true;m.receiveShadow=true;scene.add(m);objects.push(m);});if(objects.length)setStatus(objects.length+' objet(s) restauré(s)');}catch(e){setStatus('Nouvelle scène');}
+ try{
+  const data=JSON.parse(localStorage.getItem('bozerNeuralScene3D.v1')||'[]');
+  data.forEach(d=>{const g=d.kind==='sphere'?new THREE.SphereGeometry(.8,32,24):d.kind==='plane'?new THREE.BoxGeometry(5,.12,5):new THREE.BoxGeometry(1.6,1.6,1.6);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:d.color,roughness:.62}));m.name=d.name;m.position.fromArray(d.position);m.rotation.fromArray(d.rotation);m.scale.fromArray(d.scale);m.castShadow=true;m.receiveShadow=true;m.userData.primitiveKind=d.kind||'box';scene.add(m);objects.push(m);});
+  cameraFrames=JSON.parse(localStorage.getItem(cameraStoreKey)||'[]');if(!Array.isArray(cameraFrames))cameraFrames=[];renderCameraTrack();
+  if(objects.length)setStatus(objects.length+' objet(s) restauré(s)');
+ }catch(e){setStatus('Nouvelle scène');}
 }
 document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>add(b.dataset.add)));
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{transform.setMode(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));}));
-document.querySelector('#delete').addEventListener('click',()=>{if(!selected)return;scene.remove(selected);const i=objects.indexOf(selected);if(i>=0)objects.splice(i,1);select(null);saveLocal();});
+document.querySelector('#delete').addEventListener('click',()=>{if(!selected)return;const id=selected.userData.assetId;scene.remove(selected);const i=objects.indexOf(selected);if(i>=0)objects.splice(i,1);select(null);if(id)removeAsset(id);else saveLocal();});
 document.querySelector('#save').addEventListener('click',saveLocal);
 nameInput.addEventListener('change',()=>{if(selected){selected.name=nameInput.value.trim()||'Objet';document.querySelector('#selectedName').textContent=selected.name;saveLocal();}});
-document.querySelector('#export').addEventListener('click',async()=>{try{const exporter=new GLTFExporter();const result=await exporter.parseAsync(scene,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bozer-neural-scene.glb';a.click();URL.revokeObjectURL(url);setStatus('Scène 3D exportée en GLB');}catch(e){console.error(e);setStatus('Export GLB impossible dans ce navigateur');}});
+document.querySelector('#export').addEventListener('click',async()=>{try{const exporter=new GLTFExporter();const exportRoot=new THREE.Group();exportRoot.name='BOZER NEURAL Scene';objects.forEach(object=>exportRoot.add(object.clone(true)));const result=await exporter.parseAsync(exportRoot,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bozer-neural-scene.glb';a.click();URL.revokeObjectURL(url);setStatus('Scène 3D exportée en GLB');}catch(e){console.error(e);setStatus('Export GLB impossible dans ce navigateur');}});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(objects,false)[0];select(hit?hit.object:null);});
-function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
-new ResizeObserver(resize).observe(host);resize();restore();
-function animate(){requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera);}animate();
+renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(objects,true)[0];let root=hit?.object||null;while(root&&root.parent!==scene)root=root.parent;select(root);});
+document.querySelector('#importModelBtn').addEventListener('click',()=>modelInput.click());
+modelInput.addEventListener('change',()=>{const file=modelInput.files?.[0];if(file)importModel(file);modelInput.value='';});
+captureCameraBtn.addEventListener('click',captureCamera);
+playCameraBtn.addEventListener('click',playCamera);
+document.querySelector('#clearCameraBtn').addEventListener('click',removeCameraFrames);
+cameraScrub.addEventListener('input',()=>{const frame=cameraFrames[Number(cameraScrub.value)];if(frame)applyCameraFrame(frame);});
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+new ResizeObserver(resize).observe(host);resize();restore();renderAssets();restoreAssets();
+function animate(){requestAnimationFrame(animate);if(!cameraAnimation){orbit.update();renderer.render(scene,camera);}}animate();
