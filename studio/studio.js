@@ -22,22 +22,60 @@
     frameNumber: $('inspectorFrameNumber'), shotName: $('shotName'), shotNotes: $('shotNotes'),
     exportProject: $('exportProjectBtn'), importProject: $('importProjectBtn'),
     importFile: $('importProjectFile'), exportPng: $('exportPngBtn'),
-    exportSheet: $('exportSheetBtn'), exportVideo: $('exportVideoBtn'), toast: $('toast')
+    exportSheet: $('exportSheetBtn'), exportVideo: $('exportVideoBtn'), toast: $('toast'),
+    layerList: $('layerList'), addLayer: $('addLayerBtn'), duplicateLayer: $('duplicateLayerBtn'),
+    deleteLayer: $('deleteLayerBtn'), moveLayerUp: $('moveLayerUpBtn'), moveLayerDown: $('moveLayerDownBtn')
   };
 
   const art = ui.artCanvas.getContext('2d', { willReadFrequently: false });
   const onion = ui.onionCanvas.getContext('2d', { willReadFrequently: false });
 
-  function makeFrame(source) {
-    const strokes = source && Array.isArray(source.strokes) ? clone(source.strokes) : [];
+  function makeLayer(source, index) {
     return {
+      id: source && source.id ? String(source.id) : ('layer-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
+      name: source && typeof source.name === 'string' ? source.name : ('Calque ' + (index + 1)),
+      visible: source && typeof source.visible === 'boolean' ? source.visible : true,
+      locked: source && typeof source.locked === 'boolean' ? source.locked : false,
+      strokes: source && Array.isArray(source.strokes) ? clone(source.strokes) : []
+    };
+  }
+
+  function activeLayer(frame) {
+    if (!frame.layers.length) frame.layers.push(makeLayer(null, 0));
+    let layer = frame.layers.find((item) => item.id === frame.activeLayerId);
+    if (!layer) {
+      layer = frame.layers[frame.layers.length - 1];
+      frame.activeLayerId = layer.id;
+    }
+    return layer;
+  }
+
+  function frameState(frame) {
+    return { layers: clone(frame.layers), activeLayerId: frame.activeLayerId };
+  }
+
+  function makeFrame(source) {
+    const legacyStrokes = source && Array.isArray(source.strokes) ? source.strokes : [];
+    const layers = source && Array.isArray(source.layers) && source.layers.length
+      ? source.layers.map((layer, index) => makeLayer(layer, index))
+      : [makeLayer({ name: 'Dessin', strokes: legacyStrokes }, 0)];
+    const frame = {
       id: source && Number.isFinite(source.id) ? source.id : Date.now() + Math.random(),
       name: source && typeof source.name === 'string' ? source.name : '',
       notes: source && typeof source.notes === 'string' ? source.notes : '',
-      strokes,
-      undoStack: [clone(strokes)],
+      layers,
+      activeLayerId: source && source.activeLayerId ? String(source.activeLayerId) : layers[0].id,
+      undoStack: [],
       redoStack: []
     };
+    activeLayer(frame);
+    frame.undoStack = [frameState(frame)];
+    Object.defineProperty(frame, 'strokes', {
+      enumerable: false,
+      get() { return activeLayer(this).strokes; },
+      set(value) { activeLayer(this).strokes = Array.isArray(value) ? value : []; }
+    });
+    return frame;
   }
 
   function readProject() {
@@ -119,7 +157,8 @@
         id: frame.id,
         name: frame.name,
         notes: frame.notes,
-        strokes: frame.strokes
+        layers: frame.layers,
+        activeLayerId: frame.activeLayerId
       }))
     };
   }
@@ -198,21 +237,29 @@
     ctx.restore();
   }
 
+  function drawFrame(ctx, frame, opacity, tint) {
+    if (!frame) return;
+    frame.layers.forEach((layer) => {
+      if (layer.visible) drawStrokes(ctx, layer.strokes, opacity, tint);
+    });
+  }
+
   function renderCurrent() {
     const frame = frames[activeIndex];
     if (!frame) return;
     onion.clearRect(0, 0, WIDTH, HEIGHT);
     if (ui.onionToggle.checked && frames.length > 1) {
       const opacity = Number(ui.onionStrength.value) / 100;
-      if (activeIndex > 0) drawStrokes(onion, frames[activeIndex - 1].strokes, opacity, '#e58c8c');
-      if (activeIndex < frames.length - 1) drawStrokes(onion, frames[activeIndex + 1].strokes, opacity, '#81aeca');
+      if (activeIndex > 0) drawFrame(onion, frames[activeIndex - 1], opacity, '#e58c8c');
+      if (activeIndex < frames.length - 1) drawFrame(onion, frames[activeIndex + 1], opacity, '#81aeca');
     }
     art.clearRect(0, 0, WIDTH, HEIGHT);
-    drawStrokes(art, frame.strokes, 1, null);
+    drawFrame(art, frame, 1, null);
     if (activeStroke) drawOne(art, activeStroke, 1, null);
     ui.canvasHeading.textContent = frameTitle(frame, activeIndex);
     ui.frameNumber.textContent = pad(activeIndex + 1);
     ui.frameCount.textContent = frames.length + (frames.length > 1 ? ' images' : ' image');
+    renderLayers();
     updateSelection();
     updateHistoryButtons();
   }
@@ -224,7 +271,7 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.scale(canvas.width / WIDTH, canvas.height / HEIGHT);
-    drawStrokes(ctx, frame.strokes, 1, null);
+    drawFrame(ctx, frame, 1, null);
     ctx.restore();
   }
 
@@ -299,6 +346,7 @@
     const frame = frames[activeIndex];
     if (!frame) return;
     ui.shotName.value = frame.name;
+    renderLayers();
     ui.shotNotes.value = frame.notes;
     ui.frameNumber.textContent = pad(activeIndex + 1);
     ui.canvasHeading.textContent = frameTitle(frame, activeIndex);
@@ -339,7 +387,7 @@
   }
 
   function pushHistory(frame) {
-    frame.undoStack.push(clone(frame.strokes));
+    frame.undoStack.push(frameState(frame));
     if (frame.undoStack.length > 40) frame.undoStack.shift();
     frame.redoStack = [];
     updateHistoryButtons();
@@ -349,9 +397,11 @@
   function undo() {
     const frame = frames[activeIndex];
     if (!frame || frame.undoStack.length <= 1) return;
-    frame.redoStack.push(clone(frame.strokes));
+    frame.redoStack.push(frameState(frame));
     frame.undoStack.pop();
-    frame.strokes = clone(frame.undoStack[frame.undoStack.length - 1]);
+    const previous = frame.undoStack[frame.undoStack.length - 1];
+    frame.layers = clone(previous.layers);
+    frame.activeLayerId = previous.activeLayerId;
     renderCurrent();
     renderTimeline();
     renderStoryboard();
@@ -362,12 +412,123 @@
     const frame = frames[activeIndex];
     if (!frame || frame.redoStack.length === 0) return;
     const next = frame.redoStack.pop();
-    frame.strokes = clone(next);
-    frame.undoStack.push(clone(frame.strokes));
+    frame.layers = clone(next.layers);
+    frame.activeLayerId = next.activeLayerId;
+    frame.undoStack.push(frameState(frame));
     renderCurrent();
     renderTimeline();
     renderStoryboard();
     queueSave();
+  }
+
+  function renderLayers() {
+    if (!ui.layerList) return;
+    const frame = frames[activeIndex];
+    if (!frame) return;
+    ui.layerList.replaceChildren();
+    frame.layers.forEach((layer, index) => {
+      const row = document.createElement('div');
+      row.className = 'layer-row' + (layer.id === frame.activeLayerId ? ' active' : '');
+      row.dataset.layerId = layer.id;
+
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.className = 'layer-select';
+      select.dataset.action = 'select';
+      select.textContent = layer.name || ('Calque ' + (index + 1));
+
+      const visible = document.createElement('button');
+      visible.type = 'button';
+      visible.className = 'layer-toggle' + (layer.visible ? ' on' : '');
+      visible.dataset.action = 'visibility';
+      visible.title = layer.visible ? 'Masquer le calque' : 'Afficher le calque';
+      visible.setAttribute('aria-label', visible.title);
+      visible.textContent = layer.visible ? '◉' : '○';
+
+      const locked = document.createElement('button');
+      locked.type = 'button';
+      locked.className = 'layer-toggle' + (layer.locked ? ' on' : '');
+      locked.dataset.action = 'lock';
+      locked.title = layer.locked ? 'Déverrouiller' : 'Verrouiller';
+      locked.setAttribute('aria-label', locked.title);
+      locked.textContent = layer.locked ? '▣' : '▢';
+
+      row.append(select, visible, locked);
+      ui.layerList.append(row);
+    });
+  }
+
+  function setActiveLayer(id) {
+    const frame = frames[activeIndex];
+    if (!frame || !frame.layers.some((layer) => layer.id === id)) return;
+    frame.activeLayerId = id;
+    activeStroke = null;
+    isDrawing = false;
+    renderLayers();
+    renderCurrent();
+    queueSave();
+  }
+
+  function addLayer(duplicate) {
+    const frame = frames[activeIndex];
+    if (!frame) return;
+    const source = activeLayer(frame);
+    const layer = makeLayer(duplicate ? {
+      name: source.name + ' — copie',
+      visible: source.visible,
+      locked: false,
+      strokes: source.strokes
+    } : { name: 'Calque ' + (frame.layers.length + 1), visible: true, locked: false, strokes: [] }, frame.layers.length);
+    frame.layers.push(layer);
+    frame.activeLayerId = layer.id;
+    pushHistory(frame);
+    renderCurrent();
+    renderTimeline();
+    renderStoryboard();
+    showToast(duplicate ? 'Calque dupliqué.' : 'Nouveau calque ajouté.');
+  }
+
+  function deleteLayer() {
+    const frame = frames[activeIndex];
+    if (!frame || frame.layers.length <= 1) {
+      showToast('Un dessin doit garder au moins un calque.');
+      return;
+    }
+    const index = frame.layers.findIndex((layer) => layer.id === frame.activeLayerId);
+    if (index < 0) return;
+    frame.layers.splice(index, 1);
+    frame.activeLayerId = frame.layers[Math.max(0, index - 1)].id;
+    pushHistory(frame);
+    renderCurrent();
+    renderTimeline();
+    renderStoryboard();
+    showToast('Calque supprimé.');
+  }
+
+  function moveLayer(direction) {
+    const frame = frames[activeIndex];
+    if (!frame) return;
+    const index = frame.layers.findIndex((layer) => layer.id === frame.activeLayerId);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= frame.layers.length) return;
+    const [layer] = frame.layers.splice(index, 1);
+    frame.layers.splice(target, 0, layer);
+    pushHistory(frame);
+    renderCurrent();
+    renderTimeline();
+    renderStoryboard();
+  }
+
+  function toggleLayerAction(id, action) {
+    const frame = frames[activeIndex];
+    const layer = frame && frame.layers.find((item) => item.id === id);
+    if (!layer) return;
+    if (action === 'visibility') layer.visible = !layer.visible;
+    if (action === 'lock') layer.locked = !layer.locked;
+    pushHistory(frame);
+    renderCurrent();
+    renderTimeline();
+    renderStoryboard();
   }
 
   function pointerPosition(event) {
@@ -381,6 +542,11 @@
 
   function beginStroke(event) {
     if (isPlaying || event.button > 0) return;
+    const frame = frames[activeIndex];
+    if (activeLayer(frame).locked) {
+      showToast('Ce calque est verrouillé.');
+      return;
+    }
     event.preventDefault();
     const point = pointerPosition(event);
     activeStroke = {
@@ -446,8 +612,8 @@
     }
     const source = frames[activeIndex];
     const frame = duplicate
-      ? makeFrame({ id: Date.now() + Math.random(), name: source.name ? source.name + ' — copie' : '', notes: source.notes, strokes: source.strokes })
-      : makeFrame({ id: Date.now() + Math.random(), name: '', notes: '', strokes: [] });
+      ? makeFrame({ id: Date.now() + Math.random(), name: source.name ? source.name + ' — copie' : '', notes: source.notes, layers: source.layers, activeLayerId: source.activeLayerId })
+      : makeFrame({ id: Date.now() + Math.random(), name: '', notes: '', layers: [makeLayer({ name: 'Dessin', strokes: [] }, 0)] });
     frames.splice(activeIndex + 1, 0, frame);
     activeIndex += 1;
     refreshAll();
@@ -531,7 +697,7 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.scale(canvas.width / WIDTH, canvas.height / HEIGHT);
-    drawStrokes(ctx, frame.strokes, 1, null);
+    drawFrame(ctx, frame, 1, null);
     ctx.restore();
   }
 
@@ -566,7 +732,7 @@
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, cellWidth, cellHeight);
       ctx.scale(cellWidth / WIDTH, cellHeight / HEIGHT);
-      drawStrokes(ctx, frame.strokes, 1, null);
+      drawFrame(ctx, frame, 1, null);
       ctx.restore();
       ctx.fillStyle = 'rgba(30,40,50,.55)';
       ctx.fillRect(x + 5, y + cellHeight - 22, 28, 17);
@@ -636,12 +802,14 @@
           throw new Error('Structure de projet invalide.');
         }
         const imported = parsed.frames.map((frame) => {
-          if (!frame || !Array.isArray(frame.strokes)) throw new Error('Image invalide.');
+          if (!frame || (!Array.isArray(frame.strokes) && !Array.isArray(frame.layers))) throw new Error('Image invalide.');
           return makeFrame({
             id: Number.isFinite(frame.id) ? frame.id : Date.now() + Math.random(),
             name: typeof frame.name === 'string' ? frame.name : '',
             notes: typeof frame.notes === 'string' ? frame.notes : '',
-            strokes: frame.strokes.slice(0, 20000)
+            strokes: Array.isArray(frame.strokes) ? frame.strokes.slice(0, 20000) : [],
+            layers: Array.isArray(frame.layers) ? frame.layers.slice(0, 40) : undefined,
+            activeLayerId: frame.activeLayerId
           });
         });
         frames = imported;
@@ -713,6 +881,18 @@
     frames[activeIndex].notes = ui.shotNotes.value;
     renderStoryboard();
     queueSave();
+  });
+  ui.addLayer.addEventListener('click', () => addLayer(false));
+  ui.duplicateLayer.addEventListener('click', () => addLayer(true));
+  ui.deleteLayer.addEventListener('click', deleteLayer);
+  ui.moveLayerUp.addEventListener('click', () => moveLayer(1));
+  ui.moveLayerDown.addEventListener('click', () => moveLayer(-1));
+  ui.layerList.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-action]');
+    const row = event.target.closest('[data-layer-id]');
+    if (!control || !row) return;
+    if (control.dataset.action === 'select') setActiveLayer(row.dataset.layerId);
+    else toggleLayerAction(row.dataset.layerId, control.dataset.action);
   });
   ui.modeTabs.forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
   ui.framesList.addEventListener('click', (event) => {
