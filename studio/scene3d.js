@@ -232,6 +232,141 @@ function addCharacterRig(){
  rig.position.set((objects.length%3-1)*2,0,Math.floor(objects.length/3)*2);
  scene.add(rig);objects.push(rig);select(rig);saveLocal();setStatus('Mannequin articulé ajouté : Marche et Course disponibles.');
 }
+
+function buildArenCharacter(){
+ const token=makeId().replace(/[^a-zA-Z0-9]/g,'').slice(-8);
+ const root=new THREE.Group();root.name='Aren — avant l’éveil';root.userData.characterRig=true;root.userData.characterStyle='aren';
+ const skin=new THREE.MeshStandardMaterial({color:0xc99572,roughness:.82});
+ const skinLight=new THREE.MeshStandardMaterial({color:0xd6a27e,roughness:.8});
+ const hair=new THREE.MeshStandardMaterial({color:0x17191d,roughness:.86});
+ const jacket=new THREE.MeshStandardMaterial({color:0xe7e9e7,roughness:.72});
+ const shirt=new THREE.MeshStandardMaterial({color:0x37434b,roughness:.82});
+ const pants=new THREE.MeshStandardMaterial({color:0x303a43,roughness:.85});
+ const shoes=new THREE.MeshStandardMaterial({color:0x697780,roughness:.72});
+ const iris=new THREE.MeshStandardMaterial({color:0x4b2d1b,roughness:.5});
+ const white=new THREE.MeshStandardMaterial({color:0xf7f5ef,roughness:.4});
+ const dark=new THREE.MeshStandardMaterial({color:0x292323,roughness:.8});
+ function part(parent,name,geometry,material,pos,scale){
+  const m=new THREE.Mesh(geometry,material);m.name=name;m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+ }
+ const torsoPivot=new THREE.Group();torsoPivot.name='Rig_'+token+'_Torso';torsoPivot.position.y=1.55;root.add(torsoPivot);
+ part(torsoPivot,'Veste claire',new THREE.SphereGeometry(.42,28,22),jacket,[0,.28,0],[1,1.38,.68]);
+ part(torsoPivot,'T-shirt',new THREE.CylinderGeometry(.18,.22,.8,20),shirt,[0,.23,.03],[1,1,.72]);
+ part(torsoPivot,'Col de veste',new THREE.TorusGeometry(.2,.035,8,24),jacket,[0,.69,.015],[1,.8,.8]).rotation.x=Math.PI/2;
+ part(root,'Bassin',new THREE.SphereGeometry(.31,20,16),pants,[0,1.28,0],[1,.72,.82]);
+ const headPivot=new THREE.Group();headPivot.name='Rig_'+token+'_Head';headPivot.position.set(0,2.57,0);root.add(headPivot);
+ part(headPivot,'Visage',new THREE.SphereGeometry(.285,32,26),skinLight,[0,.1,.015],[.86,1.12,.82]);
+ part(headPivot,'Oreille gauche',new THREE.SphereGeometry(.075,16,12),skin,[-.27,.09,0],[.7,1,.55]);
+ part(headPivot,'Oreille droite',new THREE.SphereGeometry(.075,16,12),skin,[.27,.09,0],[.7,1,.55]);
+ part(headPivot,'Chevelure',new THREE.SphereGeometry(.29,28,20),hair,[0,.29,-.035],[1.02,.66,.91]);
+ part(headPivot,'Mèche avant',new THREE.SphereGeometry(.18,20,14),hair,[-.13,.27,.19],[1.1,.46,.72]);
+ part(headPivot,'Mèche latérale',new THREE.ConeGeometry(.105,.27,12),hair,[.19,.2,.12],[1,1,.8]).rotation.z=-.35;
+ for(const x of [-.105,.105]){
+  part(headPivot,'Œil',new THREE.SphereGeometry(.047,16,12),white,[x,.12,.246],[1,.82,.45]);
+  part(headPivot,'Iris brun',new THREE.SphereGeometry(.025,14,10),iris,[x,.115,.266],[1,1,.48]);
+  part(headPivot,'Pupille',new THREE.SphereGeometry(.012,12,8),dark,[x,.115,.277],[1,1,.5]);
+  part(headPivot,'Sourcil',new THREE.BoxGeometry(.095,.022,.025),hair,[x,.205,.245]).rotation.z=x<0?-.08:.08;
+ }
+ part(headPivot,'Nez',new THREE.SphereGeometry(.035,12,10),skin,[0,.045,.275],[.72,1.1,.7]);
+ part(headPivot,'Bouche',new THREE.BoxGeometry(.09,.012,.014),dark,[0,-.035,.264]);
+ part(root,'Cou',new THREE.CylinderGeometry(.09,.105,.2,16),skin,[0,2.48,0]);
+ const joints={head:headPivot,torso:torsoPivot};
+ function limb(name,x,y,length,radius,material,foot=false){
+  const pivot=new THREE.Group();pivot.name='Rig_'+token+'_'+name;pivot.position.set(x,y,0);root.add(pivot);
+  const bone=part(pivot,name+'_segment',new THREE.CylinderGeometry(radius*.78,radius,length,16),material,[0,-length/2,0]);
+  part(pivot,name+'_joint',new THREE.SphereGeometry(radius*1.05,14,12),material,[0,-length,0]);
+  if(foot)part(pivot,name+'_shoe',new THREE.BoxGeometry(.24,.14,.42),shoes,[0,-length-.06,.1]);
+  return pivot;
+ }
+ joints.leftArm=limb('Bras gauche',-.46,2.17,.7,.115,jacket);
+ joints.rightArm=limb('Bras droit',.46,2.17,.7,.115,jacket);
+ joints.leftLeg=limb('Jambe gauche',-.18,1.18,.83,.145,pants,true);
+ joints.rightLeg=limb('Jambe droite',.18,1.18,.83,.145,pants,true);
+ for(const [x,y] of [[-.46,1.42],[.46,1.42]])part(root,'Main',new THREE.SphereGeometry(.105,14,12),skin,[x,y,0],[.8,1,.8]);
+ const t=[0,.5,1];
+ const walk=[
+  new THREE.NumberKeyframeTrack(joints.leftArm.name+'.rotation[x]',t,[.38,-.38,.38]),
+  new THREE.NumberKeyframeTrack(joints.rightArm.name+'.rotation[x]',t,[-.38,.38,-.38]),
+  new THREE.NumberKeyframeTrack(joints.leftLeg.name+'.rotation[x]',t,[-.48,.48,-.48]),
+  new THREE.NumberKeyframeTrack(joints.rightLeg.name+'.rotation[x]',t,[.48,-.48,.48]),
+  new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',t,[0,.035,0]),
+  new THREE.NumberKeyframeTrack(joints.torso.name+'.rotation[z]',t,[-.018,.018,-.018])
+ ];
+ const idle=[
+  new THREE.NumberKeyframeTrack(joints.torso.name+'.scale[y]',[0,.5,1],[1,1.012,1]),
+  new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',[0,.5,1],[0,.018,0])
+ ];
+ root.userData.joints=joints;
+ modelAnimations.set(root,{clips:[new THREE.AnimationClip('Marche d’Aren',1,walk),new THREE.AnimationClip('Respiration calme',2,idle)],mixer:null,action:null});
+ return root;
+}
+function buildWhiteCity2050(){
+ const root=new THREE.Group();root.name='Cité blanche — Terre, 2050';root.userData.presetKind='city2050';
+ const pearl=new THREE.MeshStandardMaterial({color:0xf1f3f1,roughness:.28,metalness:.12});
+ const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.22,metalness:.08});
+ const glass=new THREE.MeshPhysicalMaterial({color:0xb9d4df,roughness:.12,metalness:.18,transparent:true,opacity:.56,transmission:.18});
+ const silver=new THREE.MeshStandardMaterial({color:0xaab9c0,roughness:.3,metalness:.55});
+ const green=new THREE.MeshStandardMaterial({color:0x779b83,roughness:.88});
+ const bark=new THREE.MeshStandardMaterial({color:0x8b7865,roughness:.9});
+ const mountain=new THREE.MeshStandardMaterial({color:0xc8d5d7,roughness:1});
+ function mesh(parent,name,geo,mat,pos,scale,rot){
+  const m=new THREE.Mesh(geo,mat);m.name=name;m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+ }
+ mesh(root,'Esplanade',new THREE.BoxGeometry(30,.16,24),pearl,[0,.03,0]);
+ // Layered mountain silhouettes frame the bright city without obscuring it.
+ for(let i=0;i<7;i++){
+  const x=-18+i*6, height=4+(i%3)*1.3;
+  mesh(root,'Montagne lointaine',new THREE.ConeGeometry(4.4,height,5),mountain,[x,height*.28,-17-(i%2)*2],[1.3,.72,.55],[0,(i%2)*.35,0]);
+ }
+ function tower(name,x,z,width,height,depth){
+  const group=new THREE.Group();group.name=name;group.position.set(x,0,z);root.add(group);
+  mesh(group,'Structure perlée',new THREE.BoxGeometry(width,height,depth),pearl,[0,height/2,0]);
+  mesh(group,'Façade vitrée',new THREE.BoxGeometry(width*.72,height*.78,.045),glass,[0,height*.52,depth/2+.03]);
+  for(let floor=1;floor<Math.floor(height/1.2);floor++){
+   const y=floor*1.2;
+   mesh(group,'Ligne de niveau',new THREE.BoxGeometry(width*1.04,.055,depth*1.02),silver,[0,y,0]);
+   mesh(group,'Balcon-jardin',new THREE.BoxGeometry(width*.86,.12,depth*.22),white,[0,y+.12,depth*.55]);
+  }
+  mesh(group,'Toit lumineux',new THREE.BoxGeometry(width*1.08,.16,depth*1.08),white,[0,height+.08,0]);
+  mesh(group,'Couronne vitrée',new THREE.CylinderGeometry(width*.12,width*.22,Math.min(1.8,height*.15),24),glass,[0,height+.8,0]);
+  return group;
+ }
+ tower('Tour des jardins — ouest',-8,-5,3.5,12,3.4);
+ tower('Tour des jardins — est',8,-6,3.8,15,3.8);
+ tower('Résidence suspendue',-12,3,2.8,8,3);
+ tower('Centre civique',12,2,3.2,10,3.2);
+ tower('Tour centrale',0,-11,4.5,18,4);
+ // Elevated pedestrian bridge between the two main towers.
+ mesh(root,'Passerelle suspendue',new THREE.BoxGeometry(13,.22,.95),white,[0,6.8,-5]);
+ mesh(root,'Verrière de la passerelle',new THREE.BoxGeometry(12.6,1.05,.08),glass,[0,7.35,-5]);
+ for(const x of [-5.8,5.8])mesh(root,'Pilier de passerelle',new THREE.CylinderGeometry(.11,.16,6.5,16),silver,[x,3.3,-5]);
+ // Garden islands, slender trees and a shallow reflecting pool.
+ mesh(root,'Bassin miroir',new THREE.BoxGeometry(8,.08,2.2),glass,[0,.16,5]);
+ for(const x of [-10,-6,6,10]){
+  mesh(root,'Îlot végétal',new THREE.CylinderGeometry(1.4,1.6,.22,24),white,[x,.22,4]);
+  mesh(root,'Tronc',new THREE.CylinderGeometry(.1,.16,1.8,12),bark,[x,.95,4]);
+  mesh(root,'Couronne',new THREE.SphereGeometry(1,16,12),green,[x,2.15,4],[1.05,1.3,1.05]);
+  mesh(root,'Feuillage haut',new THREE.SphereGeometry(.7,14,10),green,[x+.32,2.65,3.85],[.9,1,.9]);
+ }
+ // A clean public avenue guides the eye toward the skyline.
+ mesh(root,'Avenue claire',new THREE.BoxGeometry(3,.025,17),white,[0,.13,7]);
+ for(const x of [-2.1,2.1]){
+  mesh(root,'Bordure avenue',new THREE.BoxGeometry(.07,.08,17),silver,[x,.18,7]);
+ }
+ return root;
+}
+function createOpeningShot(){
+ const existingCity=objects.find(o=>o.userData.presetKind==='city2050');
+ const existingAren=objects.find(o=>o.userData.characterStyle==='aren');
+ const city=existingCity||buildWhiteCity2050();
+ const aren=existingAren||buildArenCharacter();
+ if(!existingCity){scene.add(city);objects.push(city);}
+ if(!existingAren){aren.position.set(0,0,5.5);scene.add(aren);objects.push(aren);}
+ camera.position.set(13,8.5,17);orbit.target.set(0,2.2,-1);orbit.update();
+ select(aren);saveLocal();
+ setStatus('Plan d’ouverture prêt : Aren devant la cité blanche de 2050. Choisis « Marche d’Aren » pour tester son mouvement.');
+}
+
 function setStatus(s){status.textContent=s;}
 function updateAnimationControls(obj){
  const data=obj?modelAnimations.get(obj):null;
@@ -273,8 +408,8 @@ function add(kind){
  mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.primitiveKind=kind;scene.add(mesh);objects.push(mesh);select(mesh);setStatus(mesh.name+' ajouté');saveLocal();
 }
 function saveLocal(){
- const data=objects.filter(o=>o.userData.primitiveKind||o.userData.characterRig).map(o=>({
-  name:o.name,kind:o.userData.characterRig?'character':o.userData.primitiveKind,
+ const data=objects.filter(o=>o.userData.primitiveKind||o.userData.characterRig||o.userData.presetKind).map(o=>({
+  name:o.name,kind:o.userData.characterRig?'character':(o.userData.presetKind||o.userData.primitiveKind),preset:o.userData.characterStyle||null,
   position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),
   color:o.material?.color?.getHex?.()||0xd7e2e8,
   joints:o.userData.characterRig?Object.fromEntries(Object.entries(o.userData.joints).map(([key,joint])=>[key,[joint.rotation.x,joint.rotation.y,joint.rotation.z]])):undefined
@@ -288,8 +423,10 @@ function restore(){
   data.forEach(d=>{
    let object;
    if(d.kind==='character'){
-    object=buildCharacterRig(d.name||'Personnage articulé');
+    object=d.preset==='aren'?buildArenCharacter():buildCharacterRig(d.name||'Personnage articulé');
     Object.entries(d.joints||{}).forEach(([key,rotation])=>{const joint=object.userData.joints[key];if(joint&&Array.isArray(rotation))joint.rotation.set(rotation[0]||0,rotation[1]||0,rotation[2]||0);});
+   }else if(d.kind==='city2050'){
+    object=buildWhiteCity2050();
    }else{
     const g=d.kind==='sphere'?new THREE.SphereGeometry(.8,32,24):d.kind==='plane'?new THREE.BoxGeometry(5,.12,5):new THREE.BoxGeometry(1.6,1.6,1.6);
     object=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:d.color||0xd7e2e8,roughness:.62}));object.userData.primitiveKind=d.kind||'box';object.castShadow=true;object.receiveShadow=true;
@@ -304,6 +441,7 @@ document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{transform.setMode(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));}));
 document.querySelector('#delete').addEventListener('click',()=>{if(!selected)return;const id=selected.userData.assetId;scene.remove(selected);const i=objects.indexOf(selected);if(i>=0)objects.splice(i,1);select(null);if(id)removeAsset(id);else saveLocal();});
 document.querySelector('#save').addEventListener('click',saveLocal);
+document.querySelector('#createOpeningShotBtn').addEventListener('click',createOpeningShot);
 nameInput.addEventListener('change',()=>{if(selected){selected.name=nameInput.value.trim()||'Objet';document.querySelector('#selectedName').textContent=selected.name;saveLocal();}});
 document.querySelector('#export').addEventListener('click',async()=>{try{
  const exporter=new GLTFExporter(),exportRoot=new THREE.Group(),clips=[];
