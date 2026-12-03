@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3f5f6">
+  <meta name="description" content="Studio hybride de dessin 2D, storyboard et construction de scènes 3D.">
+  <title>BOZER NEURAL — Studio d'animation hybride 2D + 3D</title>
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Retour au projet BOZER NEURAL">
+      <span class="brand-orbit"><i></i><b></b></span>
+      <span><strong>BOZER NEURAL</strong><small>STUDIO 2D + 3D</small></span>
+    </a>
+    <div class="project-field">
+      <label for="projectTitle">PROJET</label>
+      <input id="projectTitle" value="Nouveau film" maxlength="80" aria-label="Nom du projet">
+      <span id="saveStatus" class="save-status"><i></i> Enregistré localement</span>
+    </div>
+    <nav class="mode-tabs" aria-label="Espace de travail">
+      <button class="mode-tab active" data-mode="draw">✎ <span>Dessin</span></button>
+      <button class="mode-tab" data-mode="story">▦ <span>Storyboard</span></button><a class="export-button" href="./scene3d.html" style="text-decoration:none;display:inline-flex;align-items:center">Scène 3D ↗</a>
+    </nav>
+    <div class="top-actions">
+      <button class="quiet-button" id="undoBtn" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+      <button class="quiet-button" id="redoBtn" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button>
+      <button class="play-button" id="playBtn" title="Lire l'animation">▶ <span>Lire</span></button>
+      <button class="export-button" id="importProjectBtn">Importer</button><button class="export-button" id="exportProjectBtn">Exporter le projet</button>
+    </div>
+  </header>
+
+  <main class="workspace-grid">
+    <aside class="tool-panel" aria-label="Outils de dessin">
+      <div class="tool-group">
+        <span class="tool-caption">OUTILS</span>
+        <button class="tool-button active" data-tool="brush" title="Crayon / pinceau (B)" aria-label="Pinceau">✎</button>
+        <button class="tool-button" data-tool="eraser" title="Gomme (E)" aria-label="Gomme">◩</button>
+        <button class="tool-button" data-tool="line" title="Ligne (L)" aria-label="Ligne">／</button>
+        <button class="tool-button" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle">▱</button>
+        <button class="tool-button" data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse">◯</button>
+      </div>
+      <div class="tool-divider"></div>
+      <div class="color-control">
+        <label for="colorPicker">COULEUR</label>
+        <input id="colorPicker" type="color" value="#20242a" aria-label="Couleur du pinceau">
+      </div>
+      <div class="size-control">
+        <label for="sizeSlider">TAILLE <b id="sizeValue">8 px</b></label>
+        <input id="sizeSlider" type="range" min="1" max="70" value="8">
+      </div>
+      <div class="tool-divider"></div>
+      <button class="tool-wide" id="clearFrameBtn">Effacer le dessin</button>
+      <div class="tool-hint">Astuce : utilise un stylet pour dessiner avec précision. Le doigt fonctionne aussi.</div>
+    </aside>
+
+    <section class="main-workspace">
+      <section class="draw-view" id="drawView">
+        <div class="canvas-toolbar">
+          <div>
+            <span class="eyebrow">TABLE DE DESSIN</span>
+            <strong id="canvasHeading">Image 01</strong>
+          </div>
+          <div class="canvas-options">
+            <label class="toggle-label"><input id="onionToggle" type="checkbox" checked> Pelure d'oignon</label>
+            <label class="range-inline" for="onionStrength">Opacité <input id="onionStrength" type="range" min="5" max="45" value="20"></label>
+            <label class="range-inline" for="zoomSlider">Zoom <input id="zoomSlider" type="range" min="50" max="150" value="100"><b id="zoomValue">100%</b></label>
+          </div>
+        </div>
+        <div class="stage-scroll">
+          <div class="stage" id="stage">
+            <canvas id="onionCanvas" width="1280" height="720" aria-hidden="true"></canvas>
+            <canvas id="artCanvas" width="1280" height="720" aria-label="Zone de dessin 2D"></canvas>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <span>1280 × 720 · 16:9</span>
+          <span id="toolHint">Pinceau actif</span>
+          <span>Les dessins sont conservés sur cet appareil</span>
+        </div>
+        <section class="timeline">
+          <div class="timeline-head">
+            <div><span class="eyebrow">ANIMATION</span><strong>Chronologie des images</strong><span id="frameCount" class="count-pill">1 image</span></div>
+            <div class="timeline-actions">
+              <label for="fpsSelect">Images / sec.</label>
+              <select id="fpsSelect">
+                <option value="6">6</option><option value="8">8</option><option value="12" selected>12</option><option value="15">15</option><option value="18">18</option><option value="24">24</option>
+              </select>
+              <button class="small-action" id="previousFrameBtn" title="Image précédente">‹</button>
+              <button class="small-action" id="nextFrameBtn" title="Image suivante">›</button>
+              <button class="small-action add-action" id="addFrameBtn">＋ Ajouter</button>
+              <button class="small-action" id="duplicateFrameBtn">Dupliquer</button>
+              <button class="small-action danger-action" id="deleteFrameBtn" title="Supprimer l'image">Supprimer</button><button class="small-action" id="exportPngBtn">PNG</button><button class="small-action" id="exportSheetBtn">Planche</button><button class="small-action" id="exportVideoBtn">Vidéo WebM</button>
+            </div>
+          </div>
+          <div class="frames-strip" id="framesList" aria-label="Images de l'animation"></div>
+          <p class="timeline-tip">Chaque case est une image dessinée. Duplique une image puis modifie quelques traits pour créer le mouvement.</p>
+        </section>
+      </section>
+
+      <section class="story-view" id="storyView" hidden>
+        <div class="story-heading">
+          <div><span class="eyebrow">PRÉVISUALISATION DU FILM</span><h1>Storyboard</h1><p>Chaque carte représente une image de ta séquence. Ouvre une carte pour reprendre le dessin.</p></div>
+          <button class="export-button" id="storyAddFrameBtn">＋ Ajouter une image</button>
+        </div>
+        <div class="story-grid" id="storyboardGrid"></div>
+      </section>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-head"><span class="eyebrow">IMAGE SÉLECTIONNÉE</span><span class="live-dot">●</span></div>
+      <div class="frame-number"><span id="inspectorFrameNumber">01</span><small>IMAGE</small></div>
+      <div class="field">
+        <label for="shotName">Nom du plan</label>
+        <input id="shotName" type="text" maxlength="80" placeholder="Ex. : Le regard d'Aren">
+      </div>
+      <div class="field">
+        <label for="shotNotes">Notes de réalisation</label>
+        <textarea id="shotNotes" rows="5" maxlength="1000" placeholder="Action, expression, mouvement de caméra, décor…"></textarea>
+      </div>
+      <div class="inspector-divider"></div>
+      <div class="guide-title">MÉTHODE D'ANIMATION</div>
+      <ol class="mini-guide">
+        <li><b>1.</b> Dessine la première pose.</li>
+        <li><b>2.</b> Duplique l'image.</li>
+        <li><b>3.</b> Active la pelure d'oignon et dessine la pose suivante.</li>
+        <li><b>4.</b> Lis la séquence pour vérifier le mouvement.</li>
+      </ol>
+      <div class="inspector-bottom">
+        <span class="storage-icon">◇</span>
+        <span><b>Sauvegarde locale</b><small>Les changements restent dans ce navigateur. Exporte une copie pour les garder.</small></span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="importProjectFile" accept=".json,application/json" hidden>
+  <script src="./studio.js" defer></script>
+</body>
+</html>

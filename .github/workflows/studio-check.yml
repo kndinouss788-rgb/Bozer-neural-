@@ -1,0 +1,49 @@
+name: Check animation studio
+
+on:
+  push:
+    paths:
+      - "studio/**"
+      - ".github/workflows/studio-check.yml"
+  pull_request:
+    paths:
+      - "studio/**"
+      - ".github/workflows/studio-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  studio-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check studio/studio.js
+          node --check studio/scene3d.js
+      - name: Check HTML controls referenced by JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('studio/index.html', 'utf8');
+          const js = fs.readFileSync('studio/studio.js', 'utf8');
+          const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+          const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+          const referencedIds = [...js.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
+          const missingIds = [...new Set(referencedIds.filter(id => !ids.includes(id)))];
+          if (duplicateIds.length) throw new Error('Duplicate HTML IDs: ' + duplicateIds.join(', '));
+          if (missingIds.length) throw new Error('Missing HTML IDs: ' + missingIds.join(', '));
+          console.log('HTML IDs verified: ' + referencedIds.length + ' references checked.');
+          NODE
+          test -s studio/studio.css
+          test -s studio/scene3d.html
+          test -s studio/scene3d.css
+          test -s studio/scene3d.js
+          test -s studio/WORKFLOW.md
