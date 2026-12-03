@@ -12,11 +12,11 @@
  async function deleteImage(key){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').delete(key);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
  function selected(){return layers.find(layer=>layer.id===selectedId)||null;}
  function save(){
-  try{localStorage.setItem(PROJECT_KEY,JSON.stringify({version:1,layers:layers.map(({image,objectUrl,...layer})=>layer)}));ui.status.textContent='Enregistré localement';}
+  try{localStorage.setItem(PROJECT_KEY,JSON.stringify({version:1,layers:layers.map(({image,objectUrl,blob,...layer})=>layer)}));ui.status.textContent='Enregistré localement';}
   catch(error){ui.status.textContent='Stockage plein : retire des images';}
  }
  function render(){
-  draw(false);renderList();fillInspector();
+  draw(true);renderList();fillInspector();
   ui.count.textContent=layers.length+' image'+(layers.length===1?'':'s');
  }
  function draw(showSelection){
