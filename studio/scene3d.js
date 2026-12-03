@@ -20,7 +20,7 @@ const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.enableDamping=true;orbit.target.set(0,1,0);
 const transform=new TransformControls(camera,renderer.domElement);
 scene.add(transform.getHelper());
-transform.addEventListener('dragging-changed',e=>orbit.enabled=!e.value);
+transform.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)saveLocal();});
 transform.addEventListener('objectChange',()=>{if(selected)nameInput.value=selected.name;});
 scene.add(new THREE.HemisphereLight(0xffffff,0x8997a2,2));
 const key=new THREE.DirectionalLight(0xffffff,3);
