@@ -42,6 +42,7 @@ const assetEntries=[];
 let cameraFrames=[];
 let cameraAnimation=null;
 const cameraStoreKey='bozerNeuralScene3D.camera.v1';
+const cameraViewStoreKey='bozerNeuralScene3D.cameraView.v1';
 const assetStoreKey='bozerNeuralScene3D.assets.v1';
 const assetDbName='bozer-neural-asset-library';
 function makeId(){return 'asset-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);}
@@ -362,8 +363,12 @@ function createOpeningShot(){
  const aren=existingAren||buildArenCharacter();
  if(!existingCity){scene.add(city);objects.push(city);}
  if(!existingAren){aren.position.set(0,0,5.5);scene.add(aren);objects.push(aren);}
- camera.position.set(13,8.5,17);orbit.target.set(0,2.2,-1);orbit.update();
- select(aren);saveLocal();
+ cameraFrames=[
+  {position:[19,12,23],target:[0,2,-2],fov:42},
+  {position:[13,8.5,17],target:[0,2.2,-1],fov:42}
+ ];
+ camera.position.fromArray(cameraFrames[1].position);orbit.target.fromArray(cameraFrames[1].target);camera.fov=42;camera.updateProjectionMatrix();orbit.update();
+ saveCameraFrames();renderCameraTrack();select(aren);saveLocal();
  setStatus('Plan d’ouverture prêt : Aren devant la cité blanche de 2050. Choisis « Marche d’Aren » pour tester son mouvement.');
 }
 
@@ -415,7 +420,7 @@ function saveLocal(){
   joints:o.userData.characterRig?Object.fromEntries(Object.entries(o.userData.joints).map(([key,joint])=>[key,[joint.rotation.x,joint.rotation.y,joint.rotation.z]])):undefined
  }));
  const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale};});
- try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
+ try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();localStorage.setItem(cameraViewStoreKey,JSON.stringify(snapshotCamera()));setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
 }
 function restore(){
  try{
@@ -434,6 +439,9 @@ function restore(){
    object.name=d.name;object.position.fromArray(d.position||[0,0,0]);object.rotation.fromArray(d.rotation||[0,0,0]);object.scale.fromArray(d.scale||[1,1,1]);scene.add(object);objects.push(object);
   });
   cameraFrames=JSON.parse(localStorage.getItem(cameraStoreKey)||'[]');if(!Array.isArray(cameraFrames))cameraFrames=[];renderCameraTrack();
+  const savedView=JSON.parse(localStorage.getItem(cameraViewStoreKey)||'null');
+  if(savedView?.position&&savedView?.target){camera.position.fromArray(savedView.position);orbit.target.fromArray(savedView.target);camera.fov=savedView.fov||42;camera.updateProjectionMatrix();orbit.update();}
+  else if(cameraFrames.length)applyCameraFrame(cameraFrames[cameraFrames.length-1]);
   if(objects.length)setStatus(objects.length+' objet(s) restauré(s)');
  }catch(e){console.warn(e);setStatus('Nouvelle scène');}
 }
