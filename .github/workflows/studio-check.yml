@@ -34,7 +34,6 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const fs = require('node:fs');
           function verifyIds(htmlPath, jsPath, pattern) {
             const html = fs.readFileSync(htmlPath, 'utf8');
             const js = fs.readFileSync(jsPath, 'utf8');
