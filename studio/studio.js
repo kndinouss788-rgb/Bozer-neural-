@@ -22,7 +22,7 @@
     frameNumber: $('inspectorFrameNumber'), shotName: $('shotName'), shotNotes: $('shotNotes'),
     exportProject: $('exportProjectBtn'), importProject: $('importProjectBtn'),
     importFile: $('importProjectFile'), exportPng: $('exportPngBtn'),
-    exportSheet: $('exportSheetBtn'), exportVideo: $('exportVideoBtn'), toast: $('toast'),
+    exportSheet: $('exportSheetBtn'), exportVideo: $('exportVideoBtn'), exportResolution: $('exportResolution'), toast: $('toast'),
     layerList: $('layerList'), addLayer: $('addLayerBtn'), duplicateLayer: $('duplicateLayerBtn'),
     deleteLayer: $('deleteLayerBtn'), moveLayerUp: $('moveLayerUpBtn'), moveLayerDown: $('moveLayerDownBtn')
   };
@@ -239,8 +239,21 @@
 
   function drawFrame(ctx, frame, opacity, tint) {
     if (!frame) return;
+    const surface = document.createElement('canvas');
+    surface.width = ctx.canvas.width;
+    surface.height = ctx.canvas.height;
+    const layerContext = surface.getContext('2d');
+    const transform = ctx.getTransform ? ctx.getTransform() : { a: ctx.canvas.width / WIDTH, b: 0, c: 0, d: ctx.canvas.height / HEIGHT, e: 0, f: 0 };
     frame.layers.forEach((layer) => {
-      if (layer.visible) drawStrokes(ctx, layer.strokes, opacity, tint);
+      if (!layer.visible) return;
+      layerContext.setTransform(1, 0, 0, 1, 0, 0);
+      layerContext.clearRect(0, 0, surface.width, surface.height);
+      layerContext.setTransform(transform.a, transform.b, transform.c, transform.d, transform.e, transform.f);
+      drawStrokes(layerContext, layer.strokes, opacity, tint);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(surface, 0, 0);
+      ctx.restore();
     });
   }
 
@@ -702,13 +715,20 @@
   }
 
   function exportCurrentPng() {
+    const width = Number(ui.exportResolution.value) || WIDTH;
     const canvas = document.createElement('canvas');
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    paintFrame(canvas, frames[activeIndex]);
-    canvas.toBlob((blob) => {
-      if (blob) downloadBlob(blob, safeFilename(projectTitle) + '-image-' + pad(activeIndex + 1) + '.png');
-    }, 'image/png');
+    canvas.width = width;
+    canvas.height = Math.round(width * HEIGHT / WIDTH);
+    try {
+      paintFrame(canvas, frames[activeIndex]);
+      canvas.toBlob((blob) => {
+        if (blob) downloadBlob(blob, safeFilename(projectTitle) + '-image-' + width + 'px-' + pad(activeIndex + 1) + '.png');
+        else showToast('Le navigateur n’a pas pu créer cette image. Essaie une résolution plus petite.');
+      }, 'image/png');
+    } catch (error) {
+      console.warn('Export PNG impossible à cette résolution.', error);
+      showToast('Mémoire insuffisante pour cette résolution. Essaie 4K ou moins.');
+    }
   }
 
   function exportSpriteSheet() {
