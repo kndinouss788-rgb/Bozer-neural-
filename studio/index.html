@@ -120,6 +120,17 @@
         <textarea id="shotNotes" rows="5" maxlength="1000" placeholder="Action, expression, mouvement de caméra, décor…"></textarea>
       </div>
       <div class="inspector-divider"></div>
+      <section class="layers-panel" aria-label="Calques de dessin">
+        <div class="layers-heading"><span class="guide-title">CALQUES</span><button class="small-action add-action" id="addLayerBtn" type="button">＋ Calque</button></div>
+        <div id="layerList" class="layer-list"></div>
+        <div class="layer-actions">
+          <button class="small-action" id="duplicateLayerBtn" type="button">Dupliquer</button>
+          <button class="small-action" id="moveLayerUpBtn" type="button" aria-label="Monter le calque">↑</button>
+          <button class="small-action" id="moveLayerDownBtn" type="button" aria-label="Descendre le calque">↓</button>
+          <button class="small-action danger-action" id="deleteLayerBtn" type="button">Supprimer</button>
+        </div>
+      </section>
+      <div class="inspector-divider"></div>
       <div class="guide-title">MÉTHODE D'ANIMATION</div>
       <ol class="mini-guide">
         <li><b>1.</b> Dessine la première pose.</li>
