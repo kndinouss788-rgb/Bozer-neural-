@@ -13,13 +13,27 @@
 <body>
 <header class="bar">
 <a class="brand" href="./index.html">BOZER NEURAL <span>ATELIER HYBRIDE</span></a>
-<div class="bar-actions"><a href="./index.html">← Dessin 2D</a><button id="save">Sauvegarder</button><button id="export">Exporter GLB</button></div>
+<div class="bar-actions"><a href="./production.html">Production</a><a href="./compositor.html">Compositing</a><a href="./index.html">← Dessin 2D</a><button id="save">Sauvegarder</button><button id="export">Exporter GLB</button></div>
 </header>
 <main class="layout">
 <aside class="tools">
 <div class="eyebrow">CONSTRUIRE</div>
 <div class="toolrow"><button data-add="box">＋ Cube</button><button data-add="sphere">＋ Sphère</button></div>
 <button data-add="plane">＋ Sol / décor</button>
+<button data-add="character">＋ Personnage articulé</button>
+<div class="rule"></div>
+<div class="eyebrow">BIBLIOTHÈQUE D'ASSETS</div>
+<button id="importModelBtn">Importer un modèle GLB</button>
+<input id="modelFile" type="file" accept=".glb,model/gltf-binary" hidden>
+<div id="assetList" class="asset-list"><small>Aucun modèle importé.</small></div>
+<div class="eyebrow mini-label">ANIMATIONS DU MODÈLE SÉLECTIONNÉ</div>
+<select id="animationClipSelect" aria-label="Animation du modèle"><option value="">Aucun clip sélectionné</option></select>
+<div class="toolrow"><button id="playAssetAnimationBtn" disabled>▶ Lire le mouvement</button><button id="stopAssetAnimationBtn" disabled>Stop</button></div>
+<div class="rule"></div>
+<div class="eyebrow">CAMÉRA ANIMABLE</div>
+<div class="toolrow"><button id="captureCameraBtn">＋ Capturer la vue</button><button id="playCameraBtn" disabled>▶ Lire</button></div>
+<input id="cameraScrub" type="range" min="0" max="0" value="0" aria-label="Parcourir les positions de caméra">
+<div class="toolrow"><small id="cameraKeyCount">0 position</small><button id="clearCameraBtn">Effacer</button></div>
 <div class="rule"></div>
 <div class="eyebrow">TRANSFORMER</div>
 <div class="toolrow"><button data-mode="translate" class="selected">Déplacer</button><button data-mode="rotate">Tourner</button></div>
@@ -32,6 +46,7 @@
 <section class="viewport">
 <div class="viewport-head"><div><span class="eyebrow">ESPACE 3D</span><strong>Construction des décors et layouts</strong></div><span class="chip">3D · temps réel</span></div>
 <div id="view" aria-label="Vue interactive de la scène 3D"></div>
+<div class="render-bar"><label for="renderSize">RENDU PNG<select id="renderSize"><option value="1920">Full HD · 1920 × 1080</option><option value="3840">4K · 3840 × 2160</option><option value="7680">8K · 7680 × 4320</option></select></label><button id="renderImageBtn">Exporter le rendu</button></div>
 <div class="viewport-foot"><span>Grille au sol · caméra orbitale</span><span>Molette : zoom · glisser : orbiter</span></div>
 </section>
 <aside class="inspector">

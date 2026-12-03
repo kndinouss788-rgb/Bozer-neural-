@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f5f6">
+<title>BOZER NEURAL — Production desk</title>
+<link rel="stylesheet" href="./production.css">
+<script defer src="./production.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="../">BOZER NEURAL <span>PRODUCTION DESK</span></a>
+<div class="top-actions"><a href="./index.html">Atelier 2D</a><a href="./scene3d.html">Atelier 3D</a><a href="./compositor.html">Compositing</a><button id="importBtn">Importer</button><button id="exportBtn" class="primary">Exporter le projet</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+</header>
+<main>
+<section class="hero">
+<div><span class="eyebrow">CENTRE DE PRODUCTION</span><h1>Du scénario au plan final.</h1><p>Organise les plans, leur technique, leur durée et les ressources 2D/3D associées. Le projet reste enregistré dans ce navigateur.</p></div>
+<div class="project-meta"><label for="projectName">PROJET</label><input id="projectName" value="BOZER NEURAL — Séquence 01" maxlength="100"><label for="fps">CADENCE DE L'ANIMATIQUE</label><select id="fps"><option>12</option><option selected>24</option><option>25</option><option>30</option><option>48</option></select></div>
+</section>
+<section class="stats" id="stats"></section>
+<section class="workgrid">
+<article class="panel shot-panel">
+<div class="panel-head"><div><span class="eyebrow">DÉCOUPAGE</span><h2>Liste des plans</h2></div><button id="addShot" class="primary">＋ Ajouter un plan</button></div>
+<div id="shotList" class="shot-list"></div>
+<div class="empty" id="emptyState" hidden>La séquence est vide. Ajoute ton premier plan pour commencer.</div>
+</article>
+<aside class="panel detail-panel">
+<div class="panel-head"><div><span class="eyebrow">FICHE DU PLAN</span><h2 id="detailHeading">Aucun plan</h2></div><span id="shotNumber" class="shot-number">—</span></div>
+<div id="shotEditor" hidden>
+<label>TITRE DU PLAN<input id="shotTitle" maxlength="100" placeholder="Ex. : Arrivée dans la cité blanche"></label>
+<div class="form-row"><label>TECHNIQUE<select id="shotType"><option value="hybrid">Hybride 2D + 3D</option><option value="2d">Animation 2D</option><option value="3d">Scène 3D</option></select></label><label>DURÉE (SECONDES)<input id="shotDuration" type="number" min="0.5" max="120" step="0.5" value="4"></label></div>
+<label>INTENTION / ACTION<textarea id="shotAction" rows="4" maxlength="1800" placeholder="Ce qui doit se passer à l'image…"></textarea></label>
+<label>CAMÉRA / MOUVEMENT<textarea id="shotCamera" rows="3" maxlength="900" placeholder="Plan large, travelling, rotation, gros plan…"></textarea></label>
+<label>RESSOURCES À PRÉPARER<input id="shotAssets" maxlength="500" placeholder="Personnage, décor, accessoire, effet…"></label>
+<label>ÉTAT DU PLAN<select id="shotStatus"><option value="idea">Idée</option><option value="storyboard">Storyboard</option><option value="layout">Layout</option><option value="animation">Animation</option><option value="review">À vérifier</option><option value="done">Validé</option></select></label>
+<div class="actions"><button id="duplicateShot">Dupliquer le plan</button><button id="moveUp">↑ Monter</button><button id="moveDown">↓ Descendre</button><button id="deleteShot" class="danger">Supprimer</button></div>
+</div>
+<div id="noSelection" class="no-selection">Sélectionne un plan pour modifier sa fiche.</div>
+</aside>
+</section>
+<section class="panel timeline-panel">
+<div class="panel-head"><div><span class="eyebrow">ANIMATIQUE</span><h2>Durée de la séquence</h2></div><button id="playAnimatic">▶ Prévisualiser le rythme</button></div>
+<div id="timeline" class="timeline"></div>
+<div class="timeline-footer"><span id="totalDuration">0 s</span><span>La prévisualisation vérifie l'ordre et le timing des plans. Elle ne remplace pas encore le compositing vidéo.</span></div>
+</section>
+<section class="panel resources-panel">
+<div><span class="eyebrow">RESSOURCES LOCALES</span><h2>Éléments déjà disponibles</h2><p>Détection des projets enregistrés par les ateliers sur ce même navigateur.</p></div>
+<div id="resources" class="resources"></div>
+</section>
+<footer>BOZER NEURAL · Les modifications restent locales. Exporte régulièrement une copie JSON.</footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

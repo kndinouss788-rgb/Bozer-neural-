@@ -21,7 +21,7 @@
     </div>
     <nav class="mode-tabs" aria-label="Espace de travail">
       <button class="mode-tab active" data-mode="draw">✎ <span>Dessin</span></button>
-      <button class="mode-tab" data-mode="story">▦ <span>Storyboard</span></button><a class="export-button" href="./scene3d.html" style="text-decoration:none;display:inline-flex;align-items:center">Scène 3D ↗</a>
+      <button class="mode-tab" data-mode="story">▦ <span>Storyboard</span></button><a class="export-button" href="./production.html" style="text-decoration:none;display:inline-flex;align-items:center">Production ↗</a><a class="export-button" href="./compositor.html" style="text-decoration:none;display:inline-flex;align-items:center">Compositing ↗</a><a class="export-button" href="./scene3d.html" style="text-decoration:none;display:inline-flex;align-items:center">Scène 3D ↗</a>
     </nav>
     <div class="top-actions">
       <button class="quiet-button" id="undoBtn" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
@@ -91,7 +91,7 @@
               <button class="small-action" id="nextFrameBtn" title="Image suivante">›</button>
               <button class="small-action add-action" id="addFrameBtn">＋ Ajouter</button>
               <button class="small-action" id="duplicateFrameBtn">Dupliquer</button>
-              <button class="small-action danger-action" id="deleteFrameBtn" title="Supprimer l'image">Supprimer</button><button class="small-action" id="exportPngBtn">PNG</button><button class="small-action" id="exportSheetBtn">Planche</button><button class="small-action" id="exportVideoBtn">Vidéo WebM</button>
+              <button class="small-action danger-action" id="deleteFrameBtn" title="Supprimer l'image">Supprimer</button><label class="export-resolution">PNG <select id="exportResolution" aria-label="Résolution de l'image exportée"><option value="1280">1280 × 720</option><option value="1920">Full HD</option><option value="2560">2K</option><option value="3840">4K</option><option value="7680">8K</option></select></label><button class="small-action" id="exportPngBtn">Exporter PNG</button><button class="small-action" id="exportSheetBtn">Planche</button><button class="small-action" id="exportVideoBtn">Vidéo WebM</button>
             </div>
           </div>
           <div class="frames-strip" id="framesList" aria-label="Images de l'animation"></div>
@@ -119,6 +119,17 @@
         <label for="shotNotes">Notes de réalisation</label>
         <textarea id="shotNotes" rows="5" maxlength="1000" placeholder="Action, expression, mouvement de caméra, décor…"></textarea>
       </div>
+      <div class="inspector-divider"></div>
+      <section class="layers-panel" aria-label="Calques de dessin">
+        <div class="layers-heading"><span class="guide-title">CALQUES</span><button class="small-action add-action" id="addLayerBtn" type="button">＋ Calque</button></div>
+        <div id="layerList" class="layer-list"></div>
+        <div class="layer-actions">
+          <button class="small-action" id="duplicateLayerBtn" type="button">Dupliquer</button>
+          <button class="small-action" id="moveLayerUpBtn" type="button" aria-label="Monter le calque">↑</button>
+          <button class="small-action" id="moveLayerDownBtn" type="button" aria-label="Descendre le calque">↓</button>
+          <button class="small-action danger-action" id="deleteLayerBtn" type="button">Supprimer</button>
+        </div>
+      </section>
       <div class="inspector-divider"></div>
       <div class="guide-title">MÉTHODE D'ANIMATION</div>
       <ol class="mini-guide">

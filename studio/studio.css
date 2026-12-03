@@ -165,3 +165,18 @@ input[type=checkbox]{accent-color:#697781}
   .story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .story-card{padding:7px}.story-card p{font-size:9px}
 }
+
+/* Layer stack: independent per-frame drawing planes. */
+.layers-panel{display:grid;gap:9px}
+.layers-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.layer-list{display:grid;gap:5px;max-height:220px;overflow:auto}
+.layer-row{display:grid;grid-template-columns:minmax(0,1fr) 28px 28px;gap:4px;align-items:center;padding:4px;border:1px solid #e3e8ea;border-radius:9px;background:#ffffffb8}
+.layer-row.active{border-color:#8798a2;background:#fff;box-shadow:0 3px 10px #29343b0d}
+.layer-select,.layer-toggle{border:0;border-radius:6px;background:transparent;color:#687680;height:27px}
+.layer-select{text-align:left;padding:0 8px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer-toggle{font-size:14px}
+.layer-toggle.on{background:#edf1f3;color:#34434c}
+.layer-actions{display:flex;gap:4px;flex-wrap:wrap}
+.layer-actions .small-action{flex:1 1 auto;padding:0 7px}
+@media(max-width:850px){.layers-panel{grid-column:1/-1}.layer-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:180px}}
+@media(max-width:560px){.layers-panel{grid-column:1}.layer-list{grid-template-columns:1fr 1fr}}

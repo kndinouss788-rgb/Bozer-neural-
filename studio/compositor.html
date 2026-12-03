@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f5f6">
+<title>BOZER NEURAL — Compositeur 2D + 3D</title>
+<link rel="stylesheet" href="./compositor.css">
+<script defer src="./compositor.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="../">BOZER NEURAL <span>COMPOSITEUR 2D + 3D</span></a>
+<nav><a href="./production.html">Production</a><a href="./index.html">Dessin 2D</a><a href="./scene3d.html">Scène 3D</a></nav>
+<div class="export-tools"><label>EXPORT <select id="exportSize"><option value="1280">1280 × 720</option><option value="1920">Full HD</option><option value="2560">2K</option><option value="3840">4K</option><option value="7680">8K</option></select></label><button id="exportPng" class="primary">Exporter PNG</button></div>
+</header>
+<main class="workspace">
+<aside class="panel library">
+<div class="panel-head"><div><span class="eyebrow">ÉLÉMENTS DU PLAN</span><h1>Calques image</h1></div><button id="importImages" class="primary">＋ Importer</button></div>
+<input id="imageFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<p class="muted">Importe le décor rendu en 3D, puis les dessins exportés depuis l'atelier 2D. Les images du plan restent séparées et modifiables.</p>
+<div id="layerList" class="layer-list"></div>
+<div class="library-foot"><span id="imageCount">0 image</span><span id="saveStatus">Sauvegarde locale</span></div>
+</aside>
+<section class="stage-panel">
+<div class="stage-head"><div><span class="eyebrow">APERÇU DU COMPOSITING</span><strong>Image finale · 16:9</strong></div><span>Glisse un élément pour le déplacer</span></div>
+<div class="stage-wrap"><canvas id="composite" width="1280" height="720" aria-label="Aperçu du compositing 2D et 3D"></canvas></div>
+<div class="stage-foot"><span>1280 × 720 · plan de travail</span><span id="selectionStatus">Aucun calque sélectionné</span></div>
+</section>
+<aside class="panel inspector">
+<div class="panel-head"><div><span class="eyebrow">RÉGLAGES</span><h2 id="selectedTitle">Aucun calque</h2></div></div>
+<div id="emptyInspector" class="muted">Sélectionne un élément dans la liste ou directement sur l'image.</div>
+<div id="controls" hidden>
+<label>POSITION X<input id="posX" type="number" step="1"></label>
+<label>POSITION Y<input id="posY" type="number" step="1"></label>
+<label>ÉCHELLE <b id="scaleValue">100%</b><input id="scale" type="range" min="5" max="400" value="100"></label>
+<label>ROTATION <b id="rotationValue">0°</b><input id="rotation" type="range" min="-180" max="180" value="0"></label>
+<label>OPACITÉ <b id="opacityValue">100%</b><input id="opacity" type="range" min="0" max="100" value="100"></label>
+<div class="inspector-actions">
+<button id="toggleVisibility">Masquer</button><button id="toggleLock">Verrouiller</button>
+<button id="moveUp">Monter</button><button id="moveDown">Descendre</button>
+<button id="deleteLayer" class="danger">Supprimer</button>
+</div>
+</div>
+<div class="note">Les transformations sont non destructives : le fichier image original reste intact. L'export PNG rassemble les calques visibles dans l'ordre de la pile.</div>
+</aside>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
