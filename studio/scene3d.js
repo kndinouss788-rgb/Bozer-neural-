@@ -34,6 +34,10 @@ let selected=null;let serial=1;
 const objects=[];
 const nameInput=document.querySelector('#objectName');
 const loader=new GLTFLoader();
+const modelAnimations=new WeakMap();
+const animationClipSelect=document.querySelector('#animationClipSelect');
+const playAssetAnimationBtn=document.querySelector('#playAssetAnimationBtn');
+const stopAssetAnimationBtn=document.querySelector('#stopAssetAnimationBtn');
 const assetEntries=[];
 let cameraFrames=[];
 let cameraAnimation=null;
@@ -99,6 +103,7 @@ function addLoadedAsset(gltf,entry){
  if(entry.position)root.position.fromArray(entry.position);
  if(entry.rotation)root.rotation.fromArray(entry.rotation);
  if(entry.scale)root.scale.fromArray(entry.scale);
+ modelAnimations.set(root,{clips:Array.isArray(gltf.animations)?gltf.animations:[],mixer:null,action:null});
  scene.add(root);objects.push(root);select(root);renderAssets();
 }
 async function importModel(file){
@@ -159,7 +164,33 @@ function playCamera(){
 }
 function removeCameraFrames(){stopCameraAnimation();cameraFrames=[];saveCameraFrames();renderCameraTrack();setStatus('Trajectoire caméra effacée.');}
 function setStatus(s){status.textContent=s;}
-function select(obj){selected=obj;transform.detach();if(obj){transform.attach(obj);document.querySelector('#selectedName').textContent=obj.name;nameInput.value=obj.name;}else{document.querySelector('#selectedName').textContent='Aucun objet';nameInput.value='';}}
+function updateAnimationControls(obj){
+ const data=obj?modelAnimations.get(obj):null;
+ animationClipSelect.replaceChildren();
+ const empty=document.createElement('option');empty.value='';empty.textContent=data?.clips?.length?'Choisir une animation':'Aucun clip d’animation';animationClipSelect.append(empty);
+ (data?.clips||[]).forEach((clip,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=clip.name||('Animation '+(index+1));animationClipSelect.append(option);});
+ const available=!!data?.clips?.length;
+ animationClipSelect.disabled=!available;playAssetAnimationBtn.disabled=!available;stopAssetAnimationBtn.disabled=!available;
+}
+function playAssetAnimation(){
+ const data=selected?modelAnimations.get(selected):null;
+ const clip=data?.clips?.[Number(animationClipSelect.value)];
+ if(!clip){setStatus('Sélectionne un modèle animé et un clip.');return;}
+ if(!data.mixer)data.mixer=new THREE.AnimationMixer(selected);
+ if(data.action)data.action.stop();
+ data.action=data.mixer.clipAction(clip);data.action.reset().play();
+ setStatus('Animation du modèle : '+(clip.name||'lecture'));
+}
+function stopAssetAnimation(){
+ const data=selected?modelAnimations.get(selected):null;
+ if(data?.action){data.action.stop();data.action=null;setStatus('Animation du modèle arrêtée.');}
+}
+function select(obj){
+ selected=obj;transform.detach();
+ if(obj){transform.attach(obj);document.querySelector('#selectedName').textContent=obj.name;nameInput.value=obj.name;}
+ else{document.querySelector('#selectedName').textContent='Aucun objet';nameInput.value='';}
+ updateAnimationControls(obj);
+}
 function add(kind){
  let geometry;
  if(kind==='sphere')geometry=new THREE.SphereGeometry(.8,32,24);
@@ -193,6 +224,8 @@ document.querySelector('#export').addEventListener('click',async()=>{try{const e
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown',e=>{if(transform.dragging)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(objects,true)[0];let root=hit?.object||null;while(root&&root.parent!==scene)root=root.parent;select(root);});
 document.querySelector('#importModelBtn').addEventListener('click',()=>modelInput.click());
+playAssetAnimationBtn.addEventListener('click',playAssetAnimation);
+stopAssetAnimationBtn.addEventListener('click',stopAssetAnimation);
 modelInput.addEventListener('change',()=>{const file=modelInput.files?.[0];if(file)importModel(file);modelInput.value='';});
 captureCameraBtn.addEventListener('click',captureCamera);
 playCameraBtn.addEventListener('click',playCamera);
@@ -200,4 +233,11 @@ document.querySelector('#clearCameraBtn').addEventListener('click',removeCameraF
 cameraScrub.addEventListener('input',()=>{const frame=cameraFrames[Number(cameraScrub.value)];if(frame)applyCameraFrame(frame);});
 function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 new ResizeObserver(resize).observe(host);resize();restore();renderAssets();restoreAssets();
-function animate(){requestAnimationFrame(animate);if(!cameraAnimation){orbit.update();renderer.render(scene,camera);}}animate();
+const animationClock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=animationClock.getDelta();
+ objects.forEach(object=>{const data=modelAnimations.get(object);if(data?.mixer)data.mixer.update(delta);});
+ if(!cameraAnimation){orbit.update();renderer.render(scene,camera);}
+}
+animate();
