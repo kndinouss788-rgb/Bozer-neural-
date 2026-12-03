@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f5f6">
+<title>BOZER NEURAL — Atelier de scènes 3D</title>
+<link rel="stylesheet" href="./scene3d.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module" src="./scene3d.js"></script>
+</head>
+<body>
+<header class="bar">
+<a class="brand" href="./index.html">BOZER NEURAL <span>ATELIER HYBRIDE</span></a>
+<div class="bar-actions"><a href="./index.html">← Dessin 2D</a><button id="save">Sauvegarder</button><button id="export">Exporter GLB</button></div>
+</header>
+<main class="layout">
+<aside class="tools">
+<div class="eyebrow">CONSTRUIRE</div>
+<div class="toolrow"><button data-add="box">＋ Cube</button><button data-add="sphere">＋ Sphère</button></div>
+<button data-add="plane">＋ Sol / décor</button>
+<div class="rule"></div>
+<div class="eyebrow">TRANSFORMER</div>
+<div class="toolrow"><button data-mode="translate" class="selected">Déplacer</button><button data-mode="rotate">Tourner</button></div>
+<button data-mode="scale">Redimensionner</button>
+<div class="rule"></div>
+<button id="delete" class="danger">Supprimer l'objet</button>
+<div class="hint">Sélectionne un objet dans la scène, puis utilise les poignées pour le placer. Fais glisser pour tourner la caméra.</div>
+<div class="status" id="status">Scène prête · sauvegarde locale</div>
+</aside>
+<section class="viewport">
+<div class="viewport-head"><div><span class="eyebrow">ESPACE 3D</span><strong>Construction des décors et layouts</strong></div><span class="chip">3D · temps réel</span></div>
+<div id="view" aria-label="Vue interactive de la scène 3D"></div>
+<div class="viewport-foot"><span>Grille au sol · caméra orbitale</span><span>Molette : zoom · glisser : orbiter</span></div>
+</section>
+<aside class="inspector">
+<div class="eyebrow">OBJET SÉLECTIONNÉ</div>
+<strong id="selectedName">Aucun objet</strong>
+<label>Nom de l'objet<input id="objectName" placeholder="Nom du décor"></label>
+<p>Cette première scène 3D sert à créer des volumes, organiser les décors et préparer les cadrages. Les personnages et l'animation 3D avancée seront ajoutés dans les prochaines étapes.</p>
+</aside>
+</main>
+</body>
+</html>
