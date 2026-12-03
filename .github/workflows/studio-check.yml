@@ -25,7 +25,9 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check studio/studio.js
+        run: |
+          node --check studio/studio.js
+          node --check studio/scene3d.js
       - name: Check HTML controls referenced by JavaScript
         run: |
           node <<'NODE'
@@ -41,4 +43,7 @@ jobs:
           console.log('HTML IDs verified: ' + referencedIds.length + ' references checked.');
           NODE
           test -s studio/studio.css
+          test -s studio/scene3d.html
+          test -s studio/scene3d.css
+          test -s studio/scene3d.js
           test -s studio/WORKFLOW.md
