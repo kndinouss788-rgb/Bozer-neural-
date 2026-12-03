@@ -25,6 +25,9 @@
 <button id="importModelBtn">Importer un modèle GLB</button>
 <input id="modelFile" type="file" accept=".glb,model/gltf-binary" hidden>
 <div id="assetList" class="asset-list"><small>Aucun modèle importé.</small></div>
+<div class="eyebrow mini-label">ANIMATIONS DU MODÈLE SÉLECTIONNÉ</div>
+<select id="animationClipSelect" aria-label="Animation du modèle"><option value="">Aucun clip sélectionné</option></select>
+<div class="toolrow"><button id="playAssetAnimationBtn" disabled>▶ Lire le mouvement</button><button id="stopAssetAnimationBtn" disabled>Stop</button></div>
 <div class="rule"></div>
 <div class="eyebrow">CAMÉRA ANIMABLE</div>
 <div class="toolrow"><button id="captureCameraBtn">＋ Capturer la vue</button><button id="playCameraBtn" disabled>▶ Lire</button></div>
