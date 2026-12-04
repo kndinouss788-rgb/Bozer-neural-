@@ -1,0 +1,62 @@
+name: BOZER NEURAL studio validation
+
+on:
+  pull_request:
+    paths:
+      - "studio/**"
+      - "project/visual-development/**"
+      - "README.md"
+      - ".github/workflows/studio-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "studio/**"
+      - "project/visual-development/**"
+      - "README.md"
+      - ".github/workflows/studio-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          find studio -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Check duplicate HTML IDs
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          function walk(dir) {
+            return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+              const full = path.join(dir, entry.name);
+              return entry.isDirectory() ? walk(full) : (full.endsWith('.html') ? [full] : []);
+            });
+          }
+          let failed = false;
+          for (const file of walk('studio')) {
+            const html = fs.readFileSync(file, 'utf8');
+            const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+            const seen = new Set();
+            const duplicates = new Set();
+            for (const id of ids) {
+              if (seen.has(id)) duplicates.add(id);
+              seen.add(id);
+            }
+            if (duplicates.size) {
+              failed = true;
+              console.error(file + ': duplicate IDs: ' + [...duplicates].join(', '));
+            }
+          }
+          if (failed) process.exit(1);
+          console.log('HTML IDs are unique.');
+          NODE

@@ -5,7 +5,7 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 ## Ouvrir les espaces
 
 - **[Dessin et animation 2D](studio/index.html)** — dessin au doigt ou au stylet, calques, chronologie, storyboard et export PNG.
-- **[Construction 3D](studio/scene3d.html)** — décors, primitives, mannequin articulé, import GLB, animations de modèles et caméra.
+- **[Construction 3D](studio/scene3d.html)** — décors, primitives, personnage Aren articulé avec expressions de base, import GLB, animations de modèles et caméra.
 - **[Production des plans](studio/production.html)** — liste ordonnée des plans, durée, notes, état d'avancement et prévisualisation du rythme.
 - **[Compositing 2D + 3D](studio/compositor.html)** — superposition de rendus 3D et de dessins 2D, transformations et export PNG.
 
@@ -22,7 +22,7 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 
 ### Construction et animation 3D
 - Scène temps réel, éclairage, ombres, grille et caméra orbitale.
-- Volumes simples, mannequin articulé de blocage avec clips Marche/Course, sélection et transformations.
+- Volumes simples, rig hiérarchique d’Aren avec coudes et genoux, visage à éléments animables, clips de marche, respiration/clignements, sourire, inquiétude et parole. Modèle procédural stylisé de préproduction, sélection et transformations.
 - Import de modèles GLB autonomes. Les animations incluses dans le fichier peuvent être sélectionnées et lues.
 - Bibliothèque GLB locale stockée dans IndexedDB, sauvegarde de la scène et de ses transformations.
 - Captures de positions caméra, interpolation de la trajectoire et export GLB incluant les clips du modèle et la caméra animée.
