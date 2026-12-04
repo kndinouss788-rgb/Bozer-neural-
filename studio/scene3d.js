@@ -101,7 +101,7 @@ function renderAssets(){
 function addLoadedAsset(gltf,entry){
  const root=gltf.scene||gltf.scenes?.[0];
  if(!root)throw new Error('Aucun objet 3D dans ce fichier.');
- root.name=entry.name;root.userData.assetId=entry.id;root.userData.isImportedAsset=true;
+ root.name=entry.name;root.userData.assetId=entry.id;root.userData.isImportedAsset=true;root.userData.poseKeyframes=Array.isArray(entry.poseKeyframes)?entry.poseKeyframes:[];
  root.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
  if(entry.position)root.position.fromArray(entry.position);
  if(entry.rotation)root.rotation.fromArray(entry.rotation);
@@ -515,7 +515,7 @@ function saveLocal(){
   color:o.material?.color?.getHex?.()||0xd7e2e8,
   joints:o.userData.characterRig?Object.fromEntries(Object.entries(o.userData.joints).map(([key,joint])=>[key,[joint.rotation.x,joint.rotation.y,joint.rotation.z]])):undefined
  }));
- const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale};});
+ const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale,poseKeyframes:o?(o.userData.poseKeyframes||[]):(entry.poseKeyframes||[])};});
  try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();localStorage.setItem(cameraViewStoreKey,JSON.stringify(snapshotCamera()));setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
 }
 function restore(){
