@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07131c">
+<title>AREN — Le réveil | BOZER NEURAL</title>
+<style>
+:root{color-scheme:dark;--cyan:#72e7f3;--ice:#e8f8ff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#061019;color:#eaf8ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+body{display:grid;place-items:center;padding:18px}.shell{width:min(1100px,100%)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;color:#9bb6c4;font-size:12px;letter-spacing:.18em;text-transform:uppercase}.top strong{color:#e9fbff;letter-spacing:.24em}.screen{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid #244453;border-radius:18px;background:#081c29;box-shadow:0 24px 90px #000b}
+svg{display:block;width:100%;height:100%}.sky{fill:url(#sky)}.mountain{fill:#102e3c}.mountain2{fill:#174354}.city{fill:#d6f7fa;opacity:.13}.window{fill:#83eff8;opacity:.48}.mist{fill:#7adbe5;opacity:.13}.stars{fill:#d8fbff}.beam{fill:none;stroke:#70e8f5;stroke-width:2;opacity:.0;filter:url(#glow)}
+#camera{transform-origin:50% 65%;animation:camera 10s ease-in-out infinite}
+#hero{transform-origin:50% 100%;animation:hero 10s ease-in-out infinite}
+#cloak{transform-origin:50% 15%;animation:cloak 2.2s ease-in-out infinite alternate}
+#hair{transform-origin:50% 90%;animation:hair 2.4s ease-in-out infinite alternate}
+#orb{transform-origin:50% 50%;animation:orb 10s ease-in-out infinite}
+#light{animation:light 10s ease-in-out infinite}
+#title{animation:title 10s linear infinite}
+#subtitle{animation:subtitle 10s linear infinite}
+#flare{animation:flare 10s linear infinite}
+@keyframes camera{0%,10%{transform:scale(1.02) translateY(2%)}35%,75%{transform:scale(1.13) translateY(-1%)}100%{transform:scale(1.02) translateY(2%)}}
+@keyframes hero{0%,20%{transform:translateY(3px)}45%,75%{transform:translateY(-2px)}100%{transform:translateY(3px)}}
+@keyframes cloak{from{transform:skewX(-2deg) scaleX(1)}to{transform:skewX(3deg) scaleX(1.025)}}
+@keyframes hair{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes orb{0%,38%{opacity:0;transform:scale(.25)}48%{opacity:.35;transform:scale(.7)}62%,82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+@keyframes light{0%,40%{opacity:0}50%{opacity:.22}65%,82%{opacity:.7}100%{opacity:0}}
+@keyframes title{0%,8%{opacity:0}12%,30%{opacity:1}38%,100%{opacity:0}}
+@keyframes subtitle{0%,66%{opacity:0}72%,89%{opacity:1}96%,100%{opacity:0}}
+@keyframes flare{0%,40%{opacity:0}55%{opacity:.65}70%,100%{opacity:0}}
+.controls{display:flex;align-items:center;gap:10px;margin-top:12px}.controls button{border:1px solid #345361;background:#102632;color:#eafaff;border-radius:999px;padding:10px 16px;font-weight:650;cursor:pointer}.controls button:hover{background:#183b49}.progress{height:4px;background:#19313e;border-radius:9px;overflow:hidden;flex:1}.bar{height:100%;width:0;background:linear-gradient(90deg,#5adbe9,#d9ffff)}.time{font-variant-numeric:tabular-nums;color:#a9c6d2;font-size:12px;min-width:74px;text-align:right}.note{color:#6f8b98;font-size:12px;margin-top:10px}
+.paused *{animation-play-state:paused!important}
+@media(max-width:600px){body{padding:8px}.screen{border-radius:10px}.top{font-size:9px}.controls button{padding:8px 11px;font-size:12px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<div class="top"><strong>BOZER NEURAL · ORIGINAL SHORT</strong><span>ÉPISODE 00 / 2050</span></div>
+<section class="screen" id="screen" aria-label="Court métrage animé Aren, Le réveil">
+<svg viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+<title id="t">Aren — Le réveil</title><desc id="d">Un jeune héros aux cheveux blancs contemple une cité futuriste au milieu des montagnes. Une énergie bleue s'éveille dans sa main.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#061522"/><stop offset=".48" stop-color="#17465a"/><stop offset="1" stop-color="#8acbd0"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f4ffff" stop-opacity=".85"/><stop offset="1" stop-color="#74dce8" stop-opacity="0"/></linearGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#effaff"/><stop offset=".42" stop-color="#9eb9c8"/><stop offset="1" stop-color="#334e62"/></linearGradient>
+ <linearGradient id="hairFill" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9fc6d6"/></linearGradient>
+ <radialGradient id="energy"><stop stop-color="#fff"/><stop offset=".22" stop-color="#baffff"/><stop offset=".55" stop-color="#50e9ff" stop-opacity=".8"/><stop offset="1" stop-color="#22aaff" stop-opacity="0"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="35"/></filter>
+</defs>
+<g id="camera">
+<rect class="sky" width="1600" height="900"/>
+<circle cx="1120" cy="310" r="170" fill="url(#sun)" opacity=".5"/>
+<g class="stars"><circle cx="180" cy="160" r="3"/><circle cx="390" cy="110" r="2"/><circle cx="710" cy="190" r="3"/><circle cx="1320" cy="135" r="2"/><circle cx="1470" cy="255" r="3"/><circle cx="920" cy="90" r="2"/></g>
+<path class="mountain" d="M0 570 180 390 300 510 500 300 690 540 880 355 1080 550 1290 330 1600 580V900H0Z"/>
+<path class="mountain2" d="M0 650 220 510 370 600 600 430 800 650 1030 470 1260 640 1450 480 1600 600V900H0Z"/>
+<g class="mist" filter="url(#soft)"><ellipse cx="500" cy="590" rx="470" ry="65"/><ellipse cx="1250" cy="620" rx="500" ry="75"/></g>
+<!-- futuristic city -->
+<g class="city">
+<path d="M0 690H1600V900H0Z"/>
+<path d="M80 690V560h70v130m20 0V510h95v180m20 0V600h60v90m70 0V535h115v155m35 0V575h85v115m30 0V490h110v200m28 0V555h75v135m45 0V465h130v225m40 0V540h95v150m30 0V590h85v100m30 0V500h110v190m40 0V560h90v130m25 0V525h120v165"/>
+<path d="M570 690V410l45-75 45 75v280m-25-275h-40m40 45h-40m40 45h-40m40 45h-40m40 45h-40m40 45h-40" fill="#b7f5f8" opacity=".35"/>
+</g>
+<g class="window"><path d="M110 580h8v34h-8zm35 0h8v34h-8zm80-30h8v40h-8zm40 0h8v40h-8zm110 15h8v35h-8zm40 0h8v35h-8zm210-95h9v42h-9zm0 65h9v42h-9zm0 65h9v35h-9zm250-40h8v40h-8zm40 0h8v40h-8zm250-45h8v45h-8zm40 0h8v45h-8z"/></g>
+<!-- bridge / foreground -->
+<path d="M0 760 Q800 700 1600 760V900H0Z" fill="#091b28"/>
+<path d="M0 770 Q800 710 1600 770" stroke="#6ccbd8" stroke-opacity=".3" stroke-width="4" fill="none"/>
+<!-- hero, seen from behind -->
+<g id="hero">
+<ellipse cx="800" cy="835" rx="170" ry="28" fill="#020b11" opacity=".55"/>
+<g id="cloak">
+<path d="M735 495 Q800 465 865 495 L920 820 Q810 870 680 820Z" fill="url(#coat)" stroke="#e9fbff" stroke-opacity=".45" stroke-width="4"/>
+<path d="M765 520 800 810 835 520" stroke="#f4ffff" stroke-opacity=".45" stroke-width="7" fill="none"/>
+<path d="M700 570 655 780 690 815 748 575" fill="#a7c1ce"/>
+<path d="M900 570 945 780 910 815 852 575" fill="#7f9eae"/>
+<path d="M780 500 Q800 470 820 500 L842 560 800 590 758 560Z" fill="#243e51"/>
+</g>
+<path d="M755 430 Q800 395 845 430 L850 505 Q800 550 750 505Z" fill="#c28d77"/>
+<!-- neck -->
+<path d="M770 465 830 465 834 510 800 530 766 510Z" fill="#b77f6c"/>
+<!-- white spiked hair -->
+<g id="hair" fill="url(#hairFill)" stroke="#e8fbff" stroke-width="5" stroke-linejoin="round">
+<path d="M745 450 Q710 410 737 360 L700 326 Q754 324 770 365 Q760 300 795 270 Q800 320 818 344 Q830 290 872 285 Q850 340 861 370 Q903 340 917 360 Q875 390 855 450 Q800 475 745 450Z"/>
+<path d="M750 405 Q735 360 760 330 Q765 370 785 388 Q780 335 805 310 Q805 365 820 390 Q840 350 870 340 Q850 390 850 430Z" fill="#d9eef5" stroke="none"/>
+</g>
+<!-- hand and forearm -->
+<path d="M880 590 Q920 570 947 600 L985 650 955 670 910 635Z" fill="#9fb8c7"/>
+<path d="M955 660 Q973 638 993 650 Q1008 665 995 683 Q978 700 955 682Z" fill="#d5eaf1"/>
+<g id="orb"><circle cx="990" cy="635" r="115" fill="url(#energy)" filter="url(#glow)"/><circle cx="990" cy="635" r="31" fill="#eaffff" filter="url(#glow)"/><path d="M930 630q60-90 120 0q-60 95-120 0" stroke="#9ffaff" stroke-width="4" fill="none"/><path d="M990 560v150m-75-75h150" stroke="#dfffff" stroke-width="2" opacity=".8"/></g>
+</g>
+<circle id="light" cx="990" cy="635" r="300" fill="#36dfff" opacity="0" filter="url(#soft)"/>
+<path id="flare" d="M0 450H1600V510H0Z" fill="#a8ffff" opacity="0" filter="url(#soft)"/>
+</g>
+<g id="title" opacity="0"><rect x="0" y="0" width="1600" height="900" fill="#06121b" opacity=".18"/><text x="110" y="155" fill="#e9fbff" font-size="30" letter-spacing="14" font-family="Arial,sans-serif">BOZER NEURAL PRÉSENTE</text><text x="105" y="250" fill="#fff" font-size="94" font-weight="700" letter-spacing="8" font-family="Arial,sans-serif">AREN</text><text x="112" y="302" fill="#9cecf4" font-size="25" letter-spacing="9" font-family="Arial,sans-serif">LE RÉVEIL</text></g>
+<g id="subtitle" opacity="0"><rect x="330" y="748" width="940" height="88" rx="44" fill="#06131dcc" stroke="#bafaff" stroke-opacity=".3"/><text x="800" y="805" text-anchor="middle" fill="#f3ffff" font-size="34" font-style="italic" font-family="Georgia,serif">« Alors… c’est maintenant. »</text></g>
+</svg>
+</section>
+<div class="controls"><button id="play">Ⅱ Pause</button><button id="restart">↺ Rejouer</button><div class="progress"><div class="bar" id="bar"></div></div><span class="time" id="time">00:00 / 00:10</span></div>
+<p class="note">Court animé expérimental · animation vectorielle 2D intégrée au studio. Durée : 10 secondes.</p>
+</main>
+<script>
+(()=>{const screen=document.getElementById('screen'),play=document.getElementById('play'),restart=document.getElementById('restart'),bar=document.getElementById('bar'),time=document.getElementById('time');let start=performance.now(),pausedAt=0,paused=false,raf;function tick(now){if(!paused){const t=((now-start)/1000)%10;bar.style.width=(t*10)+'%';time.textContent='00:'+String(Math.floor(t)).padStart(2,'0')+' / 00:10';}raf=requestAnimationFrame(tick)}function toggle(){paused=!paused;screen.classList.toggle('paused',paused);if(paused){pausedAt=performance.now();play.textContent='▶ Lire';}else{start+=performance.now()-pausedAt;play.textContent='Ⅱ Pause';}}play.addEventListener('click',toggle);restart.addEventListener('click',()=>{start=performance.now();paused=false;screen.classList.remove('paused');play.textContent='Ⅱ Pause';});raf=requestAnimationFrame(tick);})();
+</script>
+</body></html>
