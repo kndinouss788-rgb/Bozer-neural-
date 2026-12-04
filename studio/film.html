@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6f7">
+  <meta name="description" content="Montage vidéo multipiste, dialogues, bruitages et export du film BOZER NEURAL.">
+  <title>BOZER NEURAL — Montage final</title>
+  <link rel="stylesheet" href="./film.css">
+  <script defer src="./film.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="brand-mark">✦</span><span><strong>BOZER NEURAL</strong><small>POSTPRODUCTION · FILM DESK</small></span></a>
+  <div class="project-name"><label for="projectTitle">PROJET</label><input id="projectTitle" value="BOZER NEURAL — Séquence 01" maxlength="100"><span id="saveState">● Sauvegarde locale</span></div>
+  <nav class="nav"><a href="./index.html">Dessin 2D</a><a href="./scene3d.html">Atelier 3D</a><a href="./production.html">Plans</a><a href="./compositor.html">Compositeur</a></nav>
+</header>
+<main>
+  <section class="toolbar">
+    <div class="toolgroup">
+      <button class="primary" id="importVisualBtn">＋ Importer image / vidéo</button>
+      <button id="importAudioBtn">Importer audio</button>
+      <button id="recordBtn">● Enregistrer une voix</button>
+      <button id="addTitleBtn">T Ajouter un titre</button>
+      <button id="addOverlayBtn">＋ Piste d'incrustation</button>
+    </div>
+    <div class="toolgroup">
+      <button id="undoBtn" disabled>↶ Annuler</button>
+      <button id="splitBtn">✂ Couper au curseur</button>
+      <button id="deleteClipBtn" class="danger" disabled>Supprimer le clip</button>
+      <button id="saveProjectBtn">Enregistrer</button>
+      <button id="exportProjectBtn">Exporter projet</button>
+      <button class="primary" id="renderBtn">Exporter la vidéo</button>
+    </div>
+    <input id="visualInput" type="file" accept="image/*,video/*" multiple hidden>
+    <input id="audioInput" type="file" accept="audio/*" multiple hidden>
+  </section>
+
+  <section class="editor-grid">
+    <aside class="asset-panel panel">
+      <div class="panel-heading"><div><span class="eyebrow">BIBLIOTHÈQUE</span><h2>Médias du projet</h2></div><span id="assetCount" class="pill">0</span></div>
+      <p class="subtle">Les fichiers importés restent sur cet appareil. Glisse-les dans la timeline ou utilise les boutons d'import.</p>
+      <div id="assetList" class="asset-list"><div class="empty">Aucun média importé.</div></div>
+      <div class="storage-note">◇ Stockage local IndexedDB</div>
+    </aside>
+
+    <section class="preview-panel panel">
+      <div class="panel-heading preview-heading"><div><span class="eyebrow">MONITEUR DE PROGRAMME</span><h2>Prévisualisation</h2></div><span id="timeReadout" class="timecode">00:00.00</span></div>
+      <div class="monitor-wrap"><canvas id="previewCanvas" width="1920" height="1080"></canvas></div>
+      <div class="transport">
+        <button id="toStartBtn" title="Début">|◀</button>
+        <button id="playBtn" class="play" title="Lecture">▶</button>
+        <button id="stopBtn" title="Arrêt">■</button>
+        <label for="playheadRange">CURSEUR</label><input id="playheadRange" type="range" min="0" max="10" value="0" step="0.01">
+        <span id="durationReadout">00:00.00</span>
+      </div>
+      <div class="monitor-foot">Aperçu 16:9 · L’export dépend des capacités de ton navigateur.</div>
+    </section>
+
+    <aside class="inspector-panel panel">
+      <div class="panel-heading"><div><span class="eyebrow">PROPRIÉTÉS</span><h2>Clip sélectionné</h2></div></div>
+      <div id="inspectorEmpty" class="empty">Sélectionne un clip dans la timeline pour régler ses paramètres.</div>
+      <form id="clipInspector" hidden>
+        <label>Nom / texte<input id="clipLabel" maxlength="160"></label>
+        <div class="two-fields"><label>Début (s)<input id="clipStart" type="number" min="0" step="0.05"></label><label>Durée (s)<input id="clipDuration" type="number" min="0.1" step="0.05"></label></div>
+        <div class="two-fields"><label>Entrée source (s)<input id="clipSourceIn" type="number" min="0" step="0.05"></label><label>Piste<select id="clipTrack"><option value="v2">Vidéo 2</option><option value="v1">Vidéo 1</option><option value="a1">Audio 1</option><option value="a2">Audio 2</option></select></label></div>
+        <label>Volume <output id="volumeValue">100 %</output><input id="clipVolume" type="range" min="0" max="2" step="0.01" value="1"></label>
+        <label>Opacité <output id="opacityValue">100 %</output><input id="clipOpacity" type="range" min="0" max="1" step="0.01" value="1"></label>
+        <div class="two-fields"><label>Fondu entrant (s)<input id="clipFadeIn" type="number" min="0" step="0.05" value="0"></label><label>Fondu sortant (s)<input id="clipFadeOut" type="number" min="0" step="0.05" value="0"></label></div>
+        <label>Couleur du titre<input id="clipColor" type="color" value="#ffffff"></label>
+        <label>Taille du titre<input id="clipFontSize" type="number" min="12" max="180" value="72"></label>
+        <label>Position verticale du titre<input id="clipTextY" type="range" min="10" max="90" value="72"><output id="textYValue">72 %</output></label>
+        <p class="field-help">Les propriétés qui ne concernent pas le type de clip sont ignorées automatiquement.</p>
+        <button type="submit" class="primary full">Appliquer les changements</button>
+      </form>
+      <div class="inspector-bottom"><b>Montage non destructif</b><span>Le média original reste intact ; les coupes et réglages sont enregistrés dans le projet.</span></div>
+    </aside>
+  </section>
+
+  <section class="timeline-panel panel">
+    <div class="timeline-head">
+      <div><span class="eyebrow">MONTAGE MULTIPISTE</span><h2>Chronologie du film</h2></div>
+      <div class="timeline-tools"><label>Cadence <select id="fpsSelect"><option>12</option><option selected>24</option><option>25</option><option>30</option></select> i/s</label><button id="zoomOutBtn">−</button><button id="zoomInBtn">＋</button><span id="timelineLength">0 s</span></div>
+    </div>
+    <div id="timelineScroll" class="timeline-scroll">
+      <div id="timelineCanvas" class="timeline-canvas">
+        <div id="ruler" class="ruler"></div>
+        <div class="track-row" data-track="v2"><div class="track-label">VIDÉO 2 <small>Incrustations</small></div><div class="track-content" id="track-v2"></div></div>
+        <div class="track-row" data-track="v1"><div class="track-label">VIDÉO 1 <small>Plans principaux</small></div><div class="track-content" id="track-v1"></div></div>
+        <div class="track-row" data-track="a1"><div class="track-label">AUDIO 1 <small>Dialogues / voix</small></div><div class="track-content" id="track-a1"></div></div>
+        <div class="track-row" data-track="a2"><div class="track-label">AUDIO 2 <small>Ambiance / effets</small></div><div class="track-content" id="track-a2"></div></div>
+        <div id="playhead" class="playhead"></div>
+      </div>
+    </div>
+    <div class="timeline-foot"><span>Déplace un clip horizontalement pour changer son début. Sélectionne-le pour régler sa durée et ses fondus.</span><span>WebM · 720p / 1080p selon l’appareil</span></div>
+  </section>
+  <footer>BOZER NEURAL · Les médias restent sur cet appareil. Fais régulièrement un export de projet pour créer une copie de sauvegarde.</footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="renderOverlay" class="render-overlay" hidden><div class="render-card"><div class="spinner"></div><h2>Export du film en cours</h2><p id="renderProgress">Préparation des médias…</p><div class="progress"><i id="renderProgressBar"></i></div><button id="cancelRenderBtn" class="danger">Annuler l’export</button></div></div>
+</body>
+</html>
