@@ -34,3 +34,17 @@ Le preset de l'atelier 3D comprend désormais :
 - Des pivots nommés et sauvegardés dans la scène pour faciliter les prochaines poses.
 
 **Limite assumée :** Aren reste un personnage stylisé construit en volumes procéduraux. Il n'a pas encore de maillage organique sculpté ni de skinning par poids, et les mouvements de bouche ne sont pas synchronisés à une voix. La prochaine étape de qualité sera un modèle détaillé, un rig déformable et une bibliothèque de poses validées.
+
+
+## Troisième passe — ressemblance du protagoniste
+
+La direction du visage est maintenant fondée uniquement sur la photo de référence fournie par le créateur :
+- Teint brun foncé chaud, sans reprendre l'éclairage orange de la photo.
+- Visage ovale avec une mâchoire plus douce et un menton légèrement resserré.
+- Yeux brun très foncé, paupières légèrement étirées et sourcils plus présents.
+- Nez avec arête, pointe et ailes mieux définies.
+- Lèvres plus pleines, avec volumes supérieur et inférieur distincts.
+
+La photo sert de référence faciale uniquement. Le bonnet, les vêtements, le mur, l'arrière-plan, les emojis et les autres éléments de la photo ne font pas partie du design. La coiffure reste une proposition indépendante, cohérente avec le canon d'Aren (cheveux noirs avant l'éveil). Aucun fichier photo n'est intégré au dépôt.
+
+**À noter :** cette passe améliore les volumes du visage procédural ; elle ne garantit pas encore une ressemblance photoréaliste. Une sculpture faciale détaillée et des vues de référence face/profil seront nécessaires pour affiner la ressemblance.
