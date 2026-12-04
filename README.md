@@ -7,7 +7,7 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 - **[Dessin et animation 2D](studio/index.html)** — dessin au doigt ou au stylet, calques, chronologie, storyboard et export PNG.
 - **[Construction 3D](studio/scene3d.html)** — décors, primitives, personnage principal Aren, dont le visage utilise une surface faciale procédurale sculptée et une coiffure courte texturée, guidées par la référence faciale du créateur, articulé avec expressions de base, import GLB, animations de modèles et caméra.
 - **[Production des plans](studio/production.html)** — liste ordonnée des plans, durée, notes, état d'avancement et prévisualisation du rythme.
-- **[Compositing 2D + 3D](studio/compositor.html)** — superposition de rendus 3D et de dessins 2D, transformations et export PNG.
+- **[Compositing 2D + 3D](studio/compositor.html)** — superposition de rendus 3D et de dessins 2D, transformations et export PNG.\n- **[Montage final](studio/film.html)** — montage multipiste, pistes vidéo/audio, titres, découpe de clips, fondus, enregistrement de voix et export WebM avec mixage audio.
 
 ## Fonctions présentes
 
@@ -40,7 +40,7 @@ Les projets sont enregistrés localement dans le navigateur. Les scènes 3D et l
 
 ## Limites importantes
 
-Le studio dispose maintenant de fondations utilisables, mais ce n'est pas encore une chaîne complète de long métrage. Le mannequin 3D est un rig hiérarchique de blocage, pas un système de skinning professionnel. Les modèles importés doivent déjà contenir leur rig et leurs clips si l'on veut les animer. Le compositeur rassemble des images fixes ; il ne monte pas encore une vidéo hybride multi-plans. Il n'existe pas encore de piste audio, doublage, synchronisation labiale, rendu vidéo final multipiste, ni génération automatique de personnages ou de décors.
+Le studio dispose d'une chaîne de préproduction et d'un premier poste de postproduction, mais il ne remplace pas encore une suite cinéma professionnelle. Le personnage Aren est un modèle procédural stylisé : le rig 3D n'a pas encore de skin weights avancés ni d'éditeur d'animation/keyframes complet. Les modèles importés doivent déjà contenir leur rig et leurs clips si l'on veut les animer. Le montage exporte en WebM selon les codecs pris en charge par le navigateur ; il ne produit pas encore de MP4 natif. Le son intégré aux fichiers vidéo importés doit être ajouté séparément comme média audio pour être mixé. La synchronisation labiale phonème par phonème, le compositing d'effets animés, le rendu multipasse, le contrôle de couleur professionnel et la génération automatique d'assets ne sont pas implémentés.
 
 La 3D charge Three.js depuis un CDN : connexion internet et navigateur WebGL requis. Les exports 4K/8K peuvent échouer sur des appareils dont le GPU ou la mémoire est limités.
 
