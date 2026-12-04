@@ -489,7 +489,7 @@ function renderJointControls(obj){
  if(!joints||!Object.keys(joints).length){
   const note=document.createElement('small');note.textContent='Sélectionne Aren ou un personnage articulé pour régler ses articulations.';jointControls.append(note);return;
  }
- const labels={head:'Tête',torso:'Buste',leftArm:'Bras gauche',rightArm:'Bras droit',leftForearm:'Avant-bras gauche',rightForearm:'Avant-bras droit',leftHand:'Main gauche',rightHand:'Main droite',leftLeg:'Jambe gauche',rightLeg:'Jambe droite',leftKnee:'Genou gauche',rightKnee:'Genou droit',leftFoot:'Pied gauche',rightFoot:'Pied droit'};
+ const labels={head:'Tête',torso:'Buste',leftArm:'Bras gauche',rightArm:'Bras droit',leftForearm:'Avant-bras gauche',rightForearm:'Avant-bras droit',leftHand:'Main gauche',rightHand:'Main droite',leftLeg:'Jambe gauche',rightLeg:'Jambe droite',leftKnee:'Genou gauche',rightKnee:'Genou droit',leftFoot:'Pied gauche',rightFoot:'Pied droit',eyeL:'Œil gauche',eyeR:'Œil droit',irisL:'Regard gauche',irisR:'Regard droit',browL:'Sourcil gauche',browR:'Sourcil droit',mouth:'Bouche'};
  Object.entries(joints).forEach(([key,joint],index)=>{
   const group=document.createElement('details');group.className='joint-group';if(index<2)group.open=true;
   const summary=document.createElement('summary');summary.textContent=labels[key]||key;group.append(summary);
