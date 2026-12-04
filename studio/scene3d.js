@@ -468,6 +468,81 @@ function createOpeningShot(){
  setStatus('Plan d’ouverture prêt : Aren devant la cité blanche de 2050. Choisis « Marche d’Aren » pour tester son mouvement.');
 }
 
+
+const poseTimeInput=document.querySelector('#poseTime');
+const capturePoseBtn=document.querySelector('#capturePoseBtn');
+const playPoseBtn=document.querySelector('#playPoseBtn');
+const stopPoseBtn=document.querySelector('#stopPoseBtn');
+const poseScrub=document.querySelector('#poseScrub');
+const poseKeyCount=document.querySelector('#poseKeyCount');
+let poseAnimationFrame=null;
+let posePlaybackStart=0;
+let posePlaybackFrom=0;
+const poseClockDuration=10;
+function poseFrames(){return selected?.userData?.poseKeyframes||[];}
+function renderPoseTrack(){
+ const frames=poseFrames();
+ poseKeyCount.textContent=frames.length+' pose'+(frames.length===1?'':'s');
+ poseScrub.max=String(poseClockDuration*24);
+ playPoseBtn.disabled=frames.length<2;
+ capturePoseBtn.disabled=!selected;
+ poseScrub.disabled=!selected||!frames.length;
+}
+function capturePose(){
+ if(!selected)return setStatus('Sélectionne Aren ou un objet à animer.');
+ const time=Math.max(0,Math.min(poseClockDuration,Number(poseTimeInput.value)||0));
+ if(!selected.userData.poseKeyframes)selected.userData.poseKeyframes=[];
+ const frame={
+  time,
+  position:selected.position.toArray(),
+  rotation:selected.quaternion.toArray(),
+  scale:selected.scale.toArray(),
+  joints:selected.userData.joints?Object.fromEntries(Object.entries(selected.userData.joints).map(([name,joint])=>[name,joint.quaternion.toArray()])):null
+ };
+ const frames=selected.userData.poseKeyframes;
+ const existing=frames.findIndex(item=>Math.abs(item.time-time)<.001);
+ if(existing>=0)frames[existing]=frame;else frames.push(frame);
+ frames.sort((a,b)=>a.time-b.time);
+ saveLocal();renderPoseTrack();setStatus('Pose enregistrée à '+time.toFixed(2)+' s.');
+}
+function applyPoseAt(time){
+ const frames=poseFrames();
+ if(!selected||!frames.length)return;
+ let before=frames[0],after=frames[frames.length-1];
+ for(let i=0;i<frames.length-1;i++){if(time>=frames[i].time&&time<=frames[i+1].time){before=frames[i];after=frames[i+1];break;}}
+ const span=after.time-before.time,mix=span>0?THREE.MathUtils.clamp((time-before.time)/span,0,1):0;
+ selected.position.fromArray(before.position).lerp(new THREE.Vector3(...after.position),mix);
+ const qa=new THREE.Quaternion(...before.rotation),qb=new THREE.Quaternion(...after.rotation);
+ selected.quaternion.copy(qa.slerp(qb,mix));
+ selected.scale.fromArray(before.scale).lerp(new THREE.Vector3(...after.scale),mix);
+ if(before.joints&&after.joints&&selected.userData.joints){
+  Object.entries(selected.userData.joints).forEach(([name,joint])=>{
+   const a=before.joints[name],b=after.joints[name];if(a&&b)joint.quaternion.copy(new THREE.Quaternion(...a).slerp(new THREE.Quaternion(...b),mix));
+  });
+ }
+ poseScrub.value=String(Math.round(time*24));
+ renderer.render(scene,camera);
+}
+function stopPosePlayback(){
+ if(poseAnimationFrame!==null){cancelAnimationFrame(poseAnimationFrame);poseAnimationFrame=null;}
+ playPoseBtn.textContent='▶ Lire les poses';
+}
+function playPoses(){
+ const frames=poseFrames();if(frames.length<2)return;
+ if(poseAnimationFrame!==null){stopPosePlayback();return;}
+ posePlaybackStart=performance.now();posePlaybackFrom=frames[0].time;
+ playPoseBtn.textContent='Ⅱ Arrêter';
+ const duration=Math.max(.25,frames[frames.length-1].time-posePlaybackFrom);
+ const tick=now=>{
+  const elapsed=(now-posePlaybackStart)/1000;
+  const time=Math.min(frames[frames.length-1].time,posePlaybackFrom+elapsed);
+  applyPoseAt(time);poseTimeInput.value=time.toFixed(2);
+  if(time<frames[frames.length-1].time)poseAnimationFrame=requestAnimationFrame(tick);
+  else{stopPosePlayback();setStatus('Lecture des poses terminée.');}
+ };
+ poseAnimationFrame=requestAnimationFrame(tick);
+}
+
 function setStatus(s){status.textContent=s;}
 function updateAnimationControls(obj){
  const data=obj?modelAnimations.get(obj):null;
@@ -512,7 +587,7 @@ function saveLocal(){
  const data=objects.filter(o=>o.userData.primitiveKind||o.userData.characterRig||o.userData.presetKind).map(o=>({
   name:o.name,kind:o.userData.characterRig?'character':(o.userData.presetKind||o.userData.primitiveKind),preset:o.userData.characterStyle||null,
   position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),
-  color:o.material?.color?.getHex?.()||0xd7e2e8,
+  color:o.material?.color?.getHex?.()||0xd7e2e8,\n   poseKeyframes:o.userData.poseKeyframes||[],
   joints:o.userData.characterRig?Object.fromEntries(Object.entries(o.userData.joints).map(([key,joint])=>[key,[joint.rotation.x,joint.rotation.y,joint.rotation.z]])):undefined
  }));
  const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale};});
@@ -550,7 +625,21 @@ nameInput.addEventListener('change',()=>{if(selected){selected.name=nameInput.va
 document.querySelector('#export').addEventListener('click',async()=>{try{
  const exporter=new GLTFExporter(),exportRoot=new THREE.Group(),clips=[];
  exportRoot.name='BOZER NEURAL Scene';
- objects.forEach(object=>{exportRoot.add(object.clone(true));const data=modelAnimations.get(object);if(data?.clips?.length)clips.push(...data.clips);});
+ objects.forEach(object=>{
+  const exported=object.clone(true);exportRoot.add(exported);
+  const data=modelAnimations.get(object);if(data?.clips?.length)clips.push(...data.clips);
+  const frames=object.userData.poseKeyframes||[];
+  if(frames.length>1){
+   const times=frames.map(frame=>frame.time),positions=[],rotations=[],scales=[];
+   frames.forEach(frame=>{positions.push(...frame.position);rotations.push(...frame.rotation);scales.push(...frame.scale);});
+   const tracks=[
+    new THREE.VectorKeyframeTrack(object.name+'.position',times,positions),
+    new THREE.QuaternionKeyframeTrack(object.name+'.quaternion',times,rotations),
+    new THREE.VectorKeyframeTrack(object.name+'.scale',times,scales)
+   ];
+   clips.push(new THREE.AnimationClip('Poses — '+object.name,times[times.length-1],tracks));
+  }
+ });
  if(cameraFrames.length>1){
   const cameraNode=camera.clone();cameraNode.name='BOZER_CinematicCamera';exportRoot.add(cameraNode);
   const times=cameraFrames.map((frame,index)=>index*1.8),positions=[],quaternions=[];
@@ -570,6 +659,11 @@ renderImageBtn.addEventListener('click',exportRenderImage);
 playAssetAnimationBtn.addEventListener('click',playAssetAnimation);
 stopAssetAnimationBtn.addEventListener('click',stopAssetAnimation);
 modelInput.addEventListener('change',()=>{const file=modelInput.files?.[0];if(file)importModel(file);modelInput.value='';});
+capturePoseBtn.addEventListener('click',capturePose);
+playPoseBtn.addEventListener('click',playPoses);
+stopPoseBtn.addEventListener('click',stopPosePlayback);
+poseScrub.addEventListener('input',()=>{const time=Number(poseScrub.value)/24;poseTimeInput.value=time.toFixed(2);applyPoseAt(time);});
+poseTimeInput.addEventListener('change',()=>{if(selected&&poseFrames().length)applyPoseAt(Number(poseTimeInput.value)||0);});
 captureCameraBtn.addEventListener('click',captureCamera);
 playCameraBtn.addEventListener('click',playCamera);
 document.querySelector('#clearCameraBtn').addEventListener('click',removeCameraFrames);
