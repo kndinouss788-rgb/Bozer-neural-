@@ -283,7 +283,7 @@ function buildArenCharacter(){
   const pivot=new THREE.Group();pivot.name='Rig_'+token+'_'+name;pivot.position.set(x,y,0);root.add(pivot);
   part(pivot,name+'_segment',new THREE.CylinderGeometry(radius*.78,radius,length,16),material,[0,-length/2,0]);
   part(pivot,name+'_joint',new THREE.SphereGeometry(radius*1.05,14,12),material,[0,-length,0]);
-  const lowerLength=foot?.5:.43;
+  const lowerLength=.43;
   const lower=new THREE.Group();lower.name='Rig_'+token+'_'+(foot?'Knee':'Elbow')+'_'+name;lower.position.set(0,-length,0);pivot.add(lower);pivot.userData.lower=lower;
   part(lower,name+'_segment_bas',new THREE.CylinderGeometry(radius*.68,radius*.78,lowerLength,16),material,[0,-lowerLength/2,0]);
   part(lower,name+'_joint_bas',new THREE.SphereGeometry(radius*.78,14,12),material,[0,-lowerLength,0]);
@@ -299,8 +299,8 @@ function buildArenCharacter(){
  }
  joints.leftArm=limb('Bras gauche',-.46,2.17,.7,.115,jacket);
  joints.rightArm=limb('Bras droit',.46,2.17,.7,.115,jacket);
- joints.leftLeg=limb('Jambe gauche',-.18,1.18,.83,.145,pants,true);
- joints.rightLeg=limb('Jambe droite',.18,1.18,.83,.145,pants,true);
+ joints.leftLeg=limb('Jambe gauche',-.18,1.18,.43,.145,pants,true);
+ joints.rightLeg=limb('Jambe droite',.18,1.18,.43,.145,pants,true);
  joints.leftForearm=joints.leftArm.userData.lower;joints.rightForearm=joints.rightArm.userData.lower;
  joints.leftKnee=joints.leftLeg.userData.lower;joints.rightKnee=joints.rightLeg.userData.lower;
  joints.leftHand=joints.leftArm.userData.end;joints.rightHand=joints.rightArm.userData.end;
