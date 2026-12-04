@@ -490,19 +490,23 @@ function renderJointControls(obj){
   const note=document.createElement('small');note.textContent='Sélectionne Aren ou un personnage articulé pour régler ses articulations.';jointControls.append(note);return;
  }
  const labels={head:'Tête',torso:'Buste',leftArm:'Bras gauche',rightArm:'Bras droit',leftForearm:'Avant-bras gauche',rightForearm:'Avant-bras droit',leftHand:'Main gauche',rightHand:'Main droite',leftLeg:'Jambe gauche',rightLeg:'Jambe droite',leftKnee:'Genou gauche',rightKnee:'Genou droit',leftFoot:'Pied gauche',rightFoot:'Pied droit'};
- Object.entries(joints).forEach(([key,joint])=>{
-  const axis=key==='head'?'y':key==='torso'?'z':'x';
-  const row=document.createElement('label');row.className='joint-control';
-  const caption=document.createElement('span');caption.textContent=labels[key]||key;
-  const value=document.createElement('output');value.textContent=Math.round(THREE.MathUtils.radToDeg(joint.rotation[axis]))+'°';
-  const slider=document.createElement('input');slider.type='range';slider.min='-150';slider.max='150';slider.step='1';slider.value=String(Math.round(THREE.MathUtils.radToDeg(joint.rotation[axis])));
-  slider.setAttribute('aria-label',(labels[key]||key)+' — rotation');
-  slider.addEventListener('input',()=>{
-   joint.rotation[axis]=THREE.MathUtils.degToRad(Number(slider.value));
-   value.textContent=slider.value+'°';renderer.render(scene,camera);
+ Object.entries(joints).forEach(([key,joint],index)=>{
+  const group=document.createElement('details');group.className='joint-group';if(index<2)group.open=true;
+  const summary=document.createElement('summary');summary.textContent=labels[key]||key;group.append(summary);
+  ['x','y','z'].forEach(axis=>{
+   const row=document.createElement('label');row.className='joint-control';
+   const caption=document.createElement('span');caption.textContent='Axe '+axis.toUpperCase();
+   const value=document.createElement('output');value.textContent=Math.round(THREE.MathUtils.radToDeg(joint.rotation[axis]))+'°';
+   const slider=document.createElement('input');slider.type='range';slider.min='-150';slider.max='150';slider.step='1';slider.value=String(Math.round(THREE.MathUtils.radToDeg(joint.rotation[axis])));
+   slider.setAttribute('aria-label',(labels[key]||key)+' — axe '+axis.toUpperCase());
+   slider.addEventListener('input',()=>{
+    joint.rotation[axis]=THREE.MathUtils.degToRad(Number(slider.value));
+    value.textContent=slider.value+'°';renderer.render(scene,camera);
+   });
+   slider.addEventListener('change',saveLocal);
+   row.append(caption,slider,value);group.append(row);
   });
-  slider.addEventListener('change',saveLocal);
-  row.append(caption,slider,value);jointControls.append(row);
+  jointControls.append(group);
  });
  const reset=document.createElement('button');reset.type='button';reset.className='joint-reset';reset.textContent='Réinitialiser les articulations';
  reset.addEventListener('click',()=>{
