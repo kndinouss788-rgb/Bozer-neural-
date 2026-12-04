@@ -23,3 +23,14 @@ Le modèle de blocage est construit avec des volumes 3D séparés et quelques pi
 - Coupe de veste, couleurs et détails de tenue.
 - Taille et proportions définitives.
 - Expressions faciales et vues de référence face/profil/dos.
+
+
+## Deuxième passe — personnage animé réutilisable
+
+Le preset de l'atelier 3D comprend désormais :
+- Un rig hiérarchique avec bras et jambes en deux segments, coudes, genoux, mains et pieds.
+- Des éléments faciaux séparés et animables : yeux, iris, sourcils et bouche.
+- Des clips de prévisualisation : marche naturelle, respiration avec clignements, sourire discret, inquiétude et parole.
+- Des pivots nommés et sauvegardés dans la scène pour faciliter les prochaines poses.
+
+**Limite assumée :** Aren reste un personnage stylisé construit en volumes procéduraux. Il n'a pas encore de maillage organique sculpté ni de skinning par poids, et les mouvements de bouche ne sont pas synchronisés à une voix. La prochaine étape de qualité sera un modèle détaillé, un rig déformable et une bibliothèque de poses validées.
