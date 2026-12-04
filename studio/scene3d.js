@@ -262,43 +262,95 @@ function buildArenCharacter(){
  part(headPivot,'Chevelure',new THREE.SphereGeometry(.29,28,20),hair,[0,.29,-.035],[1.02,.66,.91]);
  part(headPivot,'Mèche avant',new THREE.SphereGeometry(.18,20,14),hair,[-.13,.27,.19],[1.1,.46,.72]);
  part(headPivot,'Mèche latérale',new THREE.ConeGeometry(.105,.27,12),hair,[.19,.2,.12],[1,1,.8]).rotation.z=-.35;
- for(const x of [-.105,.105]){
-  part(headPivot,'Œil',new THREE.SphereGeometry(.047,16,12),white,[x,.12,.246],[1,.82,.45]);
-  part(headPivot,'Iris brun',new THREE.SphereGeometry(.025,14,10),iris,[x,.115,.266],[1,1,.48]);
-  part(headPivot,'Pupille',new THREE.SphereGeometry(.012,12,8),dark,[x,.115,.277],[1,1,.5]);
-  part(headPivot,'Sourcil',new THREE.BoxGeometry(.095,.022,.025),hair,[x,.205,.245]).rotation.z=x<0?-.08:.08;
+ const face={};
+ for(const side of ['L','R']){
+  const x=side==='L'?-.105:.105;
+  const eye=new THREE.Group();eye.name='Rig_'+token+'_Eye'+side;eye.position.set(x,.12,.246);headPivot.add(eye);face['eye'+side]=eye;
+  part(eye,'Œil blanc',new THREE.SphereGeometry(.047,18,14),white,[0,0,0],[1,.82,.45]);
+  const irisPivot=new THREE.Group();irisPivot.name='Rig_'+token+'_Iris'+side;irisPivot.position.set(0,-.005,.02);eye.add(irisPivot);face['iris'+side]=irisPivot;
+  part(irisPivot,'Iris brun',new THREE.SphereGeometry(.025,14,10),iris,[0,0,0],[1,1,.48]);
+  part(irisPivot,'Pupille',new THREE.SphereGeometry(.012,12,8),dark,[0,0,.012],[1,1,.5]);
+  const brow=new THREE.Group();brow.name='Rig_'+token+'_Brow'+side;brow.position.set(x,.205,.245);headPivot.add(brow);face['brow'+side]=brow;
+  part(brow,'Sourcil',new THREE.BoxGeometry(.095,.022,.025),hair,[0,0,0]).rotation.z=side==='L'?.08:-.08;
  }
  part(headPivot,'Nez',new THREE.SphereGeometry(.035,12,10),skin,[0,.045,.275],[.72,1.1,.7]);
- part(headPivot,'Bouche',new THREE.BoxGeometry(.09,.012,.014),dark,[0,-.035,.264]);
+ const mouth=new THREE.Group();mouth.name='Rig_'+token+'_Mouth';mouth.position.set(0,-.035,.264);headPivot.add(mouth);face.mouth=mouth;
+ part(mouth,'Ouverture bouche',new THREE.SphereGeometry(.045,18,12),dark,[0,0,0],[1,.12,.35]);
+ part(mouth,'Lèvre inférieure',new THREE.SphereGeometry(.035,14,10),skin,[0,-.012,.008],[1,.16,.32]);
  part(root,'Cou',new THREE.CylinderGeometry(.09,.105,.2,16),skin,[0,2.48,0]);
  const joints={head:headPivot,torso:torsoPivot};
  function limb(name,x,y,length,radius,material,foot=false){
   const pivot=new THREE.Group();pivot.name='Rig_'+token+'_'+name;pivot.position.set(x,y,0);root.add(pivot);
-  const bone=part(pivot,name+'_segment',new THREE.CylinderGeometry(radius*.78,radius,length,16),material,[0,-length/2,0]);
+  part(pivot,name+'_segment',new THREE.CylinderGeometry(radius*.78,radius,length,16),material,[0,-length/2,0]);
   part(pivot,name+'_joint',new THREE.SphereGeometry(radius*1.05,14,12),material,[0,-length,0]);
-  if(foot)part(pivot,name+'_shoe',new THREE.BoxGeometry(.24,.14,.42),shoes,[0,-length-.06,.1]);
+  const lowerLength=foot?.5:.43;
+  const lower=new THREE.Group();lower.name='Rig_'+token+'_'+(foot?'Knee':'Elbow')+'_'+name;lower.position.set(0,-length,0);pivot.add(lower);pivot.userData.lower=lower;
+  part(lower,name+'_segment_bas',new THREE.CylinderGeometry(radius*.68,radius*.78,lowerLength,16),material,[0,-lowerLength/2,0]);
+  part(lower,name+'_joint_bas',new THREE.SphereGeometry(radius*.78,14,12),material,[0,-lowerLength,0]);
+  if(foot){
+   const ankle=new THREE.Group();ankle.name='Rig_'+token+'_Foot_'+name;ankle.position.set(0,-lowerLength,0);lower.add(ankle);pivot.userData.end=ankle;
+   part(ankle,name+'_shoe',new THREE.BoxGeometry(.24,.14,.42),shoes,[0,-.045,.1]);
+  }else{
+   const hand=new THREE.Group();hand.name='Rig_'+token+'_Hand_'+name;hand.position.set(0,-lowerLength-.04,0);lower.add(hand);pivot.userData.end=hand;
+   part(hand,'Paume',new THREE.SphereGeometry(.085,14,12),skin,[0,0,0],[.75,1,.5]);
+   for(let i=0;i<4;i++)part(hand,'Doigt '+(i+1),new THREE.CapsuleGeometry(.011,.055,3,6),skin,[-.04+i*.027,-.06,.01]);
+  }
   return pivot;
  }
  joints.leftArm=limb('Bras gauche',-.46,2.17,.7,.115,jacket);
  joints.rightArm=limb('Bras droit',.46,2.17,.7,.115,jacket);
  joints.leftLeg=limb('Jambe gauche',-.18,1.18,.83,.145,pants,true);
  joints.rightLeg=limb('Jambe droite',.18,1.18,.83,.145,pants,true);
+ joints.leftForearm=joints.leftArm.userData.lower;joints.rightForearm=joints.rightArm.userData.lower;
+ joints.leftKnee=joints.leftLeg.userData.lower;joints.rightKnee=joints.rightLeg.userData.lower;
+ joints.leftHand=joints.leftArm.userData.end;joints.rightHand=joints.rightArm.userData.end;
+ joints.leftFoot=joints.leftLeg.userData.end;joints.rightFoot=joints.rightLeg.userData.end;
+ Object.assign(joints,face);
  for(const [x,y] of [[-.46,1.42],[.46,1.42]])part(root,'Main',new THREE.SphereGeometry(.105,14,12),skin,[x,y,0],[.8,1,.8]);
- const t=[0,.5,1];
+ const t=[0,.3,.6,.9,1.2],swing=[0,.48,0,-.48,0],opposite=swing.map(v=>-v);
  const walk=[
-  new THREE.NumberKeyframeTrack(joints.leftArm.name+'.rotation[x]',t,[.38,-.38,.38]),
-  new THREE.NumberKeyframeTrack(joints.rightArm.name+'.rotation[x]',t,[-.38,.38,-.38]),
-  new THREE.NumberKeyframeTrack(joints.leftLeg.name+'.rotation[x]',t,[-.48,.48,-.48]),
-  new THREE.NumberKeyframeTrack(joints.rightLeg.name+'.rotation[x]',t,[.48,-.48,.48]),
-  new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',t,[0,.035,0]),
-  new THREE.NumberKeyframeTrack(joints.torso.name+'.rotation[z]',t,[-.018,.018,-.018])
+  new THREE.NumberKeyframeTrack(joints.leftArm.name+'.rotation[x]',t,swing.map(v=>v*.72)),
+  new THREE.NumberKeyframeTrack(joints.rightArm.name+'.rotation[x]',t,opposite.map(v=>v*.72)),
+  new THREE.NumberKeyframeTrack(joints.leftForearm.name+'.rotation[x]',t,[0,-.12,0,-.12,0]),
+  new THREE.NumberKeyframeTrack(joints.rightForearm.name+'.rotation[x]',t,[-.12,0,-.12,0,-.12]),
+  new THREE.NumberKeyframeTrack(joints.leftLeg.name+'.rotation[x]',t,opposite),
+  new THREE.NumberKeyframeTrack(joints.rightLeg.name+'.rotation[x]',t,swing),
+  new THREE.NumberKeyframeTrack(joints.leftKnee.name+'.rotation[x]',t,[.08,.52,.08,.02,.08]),
+  new THREE.NumberKeyframeTrack(joints.rightKnee.name+'.rotation[x]',t,[.52,.08,.02,.08,.52]),
+  new THREE.NumberKeyframeTrack(joints.leftFoot.name+'.rotation[x]',t,[0,-.16,0,.08,0]),
+  new THREE.NumberKeyframeTrack(joints.rightFoot.name+'.rotation[x]',t,[.08,0,-.16,0,.08]),
+  new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',t,[0,.025,0,-.02,0]),
+  new THREE.NumberKeyframeTrack(joints.torso.name+'.rotation[z]',t,[-.018,.018,-.018,.018,-.018])
  ];
  const idle=[
-  new THREE.NumberKeyframeTrack(joints.torso.name+'.scale[y]',[0,.5,1],[1,1.012,1]),
-  new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',[0,.5,1],[0,.018,0])
+  new THREE.NumberKeyframeTrack(joints.torso.name+'.scale[y]',[0,1.6,3.2],[1,1.012,1]),
+  new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',[0,1.6,3.2],[0,.025,0]),
+  new THREE.NumberKeyframeTrack(face.eyeL.name+'.scale[y'],[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1]),
+  new THREE.NumberKeyframeTrack(face.eyeR.name+'.scale[y'],[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1])
+ ];
+ const smile=[
+  new THREE.NumberKeyframeTrack(mouth.name+'.scale[y]',[0,.6,1.2],[1,1.5,1.5]),
+  new THREE.NumberKeyframeTrack(face.browL.name+'.rotation[z]',[0,.6,1.2],[0,.08,.08]),
+  new THREE.NumberKeyframeTrack(face.browR.name+'.rotation[z]',[0,.6,1.2],[0,-.08,-.08])
+ ];
+ const concern=[
+  new THREE.NumberKeyframeTrack(face.browL.name+'.rotation[z]',[0,.6,1.2],[0,-.28,-.28]),
+  new THREE.NumberKeyframeTrack(face.browR.name+'.rotation[z]',[0,.6,1.2],[0,.28,.28]),
+  new THREE.NumberKeyframeTrack(mouth.name+'.scale[y]',[0,.6,1.2],[1,1.3,1.3]),
+  new THREE.NumberKeyframeTrack(headPivot.name+'.rotation[x]',[0,.6,1.2],[0,.035,.035])
+ ];
+ const talk=[
+  new THREE.NumberKeyframeTrack(mouth.name+'.scale[y]',[0,.18,.36,.54,.72,.9,1.08,1.26,1.4],[1,2.6,.7,2.1,1,2.7,.75,2,1]),
+  new THREE.NumberKeyframeTrack(headPivot.name+'.rotation[x]',[0,.7,1.4],[0,.025,0])
  ];
  root.userData.joints=joints;
- modelAnimations.set(root,{clips:[new THREE.AnimationClip('Marche d’Aren',1,walk),new THREE.AnimationClip('Respiration calme',2,idle)],mixer:null,action:null});
+ modelAnimations.set(root,{clips:[
+  new THREE.AnimationClip('Marche naturelle',1.2,walk),
+  new THREE.AnimationClip('Respiration et clignements',3.2,idle),
+  new THREE.AnimationClip('Expression — sourire discret',1.2,smile),
+  new THREE.AnimationClip('Expression — inquiet',1.2,concern),
+  new THREE.AnimationClip('Parole — bouche animée',1.4,talk)
+ ],mixer:null,action:null});
  return root;
 }
 function buildWhiteCity2050(){
