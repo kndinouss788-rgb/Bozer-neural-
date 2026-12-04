@@ -64,7 +64,7 @@
   }
   async function saveProject(showToast) {
     if (!state.db) return;
-    const record = { id: PROJECT_ID, title: state.title, fps: state.fps, assets: state.assets, clips: state.clips, updatedAt: new Date().toISOString() };
+    const record = { id: PROJECT_ID, title: state.title, fps: state.fps, assets: state.assets.map(({ id, name, type, mime, size, duration, width, height }) => ({ id, name, type, mime, size, duration, width, height })), clips: state.clips, updatedAt: new Date().toISOString() };
     try {
       await dbRequest('projects', 'readwrite', (store) => store.put(record));
       $('saveState').textContent = '● Enregistré à ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -190,7 +190,7 @@
     const clip = {
       id: uid('clip'), assetId: asset.id, kind: asset.type, label: asset.name,
       track: track || (isAudio ? 'a1' : 'v1'), start: nextStart(),
-      sourceIn: 0, duration: Math.max(.2, Math.min(Number(asset.duration) || 4, 30)),
+      sourceIn: 0, duration: Math.max(.2, Number(asset.duration) || 4),
       volume: 1, opacity: 1, fadeIn: 0, fadeOut: 0, color: '#ffffff', fontSize: 72, textY: 72, text: ''
     };
     state.clips.push(clip);
@@ -278,26 +278,27 @@
       const container = $('track-' + track);
       container.replaceChildren();
       container.style.width = width + 'px';
-      container.addEventListener('dragover', (event) => event.preventDefault());
-      container.addEventListener('drop', (event) => {
+      container.ondragover = (event) => event.preventDefault();
+      container.ondrop = (event) => {
         event.preventDefault();
         const id = event.dataTransfer.getData('text/bozer-asset');
         const asset = state.assets.find((item) => item.id === id);
         if (!asset) return;
         const x = event.clientX - container.getBoundingClientRect().left;
+        let targetTrack = track;
+        if (asset.type === 'audio' && targetTrack.startsWith('v')) targetTrack = 'a1';
+        if (asset.type !== 'audio' && targetTrack.startsWith('a')) targetTrack = 'v1';
         const clip = {
           id: uid('clip'), assetId: asset.id, kind: asset.type, label: asset.name,
-          track, start: Math.max(0, x / (PX_PER_SECOND * state.zoom)),
-          sourceIn: 0, duration: Math.max(.2, Math.min(Number(asset.duration) || 4, 30)),
+          track: targetTrack, start: Math.max(0, x / (PX_PER_SECOND * state.zoom)),
+          sourceIn: 0, duration: Math.max(.2, Number(asset.duration) || 4),
           volume: 1, opacity: 1, fadeIn: 0, fadeOut: 0, color: '#ffffff', fontSize: 72, textY: 72, text: ''
         };
-        if (asset.type === 'audio' && track.startsWith('v')) clip.track = 'a1';
-        if (asset.type !== 'audio' && track.startsWith('a')) clip.track = 'v1';
         state.clips.push(clip);
         state.selectedId = clip.id;
         renderAll();
         scheduleSave();
-      }, { once: true });
+      };
       state.clips.filter((clip) => clip.track === track).forEach((clip) => {
         const element = document.createElement('div');
         element.className = 'clip ' + (clip.kind === 'audio' ? 'audio' : clip.kind === 'text' ? 'text' : clip.kind === 'image' ? 'image' : 'video');
@@ -314,11 +315,11 @@
         });
         container.append(element);
       });
-      container.addEventListener('pointerdown', (event) => {
+      container.onpointerdown = (event) => {
         if (event.target !== container) return;
         const rect = container.getBoundingClientRect();
         setPlayhead(Math.max(0, (event.clientX - rect.left) / (PX_PER_SECOND * state.zoom)));
-      });
+      };
     });
     $('playhead').style.left = (130 + state.playhead * PX_PER_SECOND * state.zoom) + 'px';
     $('timelineLength').textContent = total.toFixed(1) + ' s';
@@ -800,7 +801,6 @@
     $('zoomOutBtn').addEventListener('click', () => { state.zoom = Math.max(.5, state.zoom - .2); renderTimeline(); });
     $('renderBtn').addEventListener('click', exportVideo);
     $('cancelRenderBtn').addEventListener('click', () => { state.exportCancelled = true; });
-    $('timelineScroll').addEventListener('scroll', () => { $('ruler').style.transform = 'translateX(' + (-$('timelineScroll').scrollLeft) + 'px)'; }, { passive: true });
     window.addEventListener('beforeunload', () => {
       state.urls.forEach((url) => URL.revokeObjectURL(url));
       if (state.recording) state.recording.stop();
