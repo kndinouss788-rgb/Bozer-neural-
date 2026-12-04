@@ -48,3 +48,12 @@ La direction du visage est maintenant fondée uniquement sur la photo de référ
 La photo sert de référence faciale uniquement. Le bonnet, les vêtements, le mur, l'arrière-plan, les emojis et les autres éléments de la photo ne font pas partie du design. La coiffure reste une proposition indépendante, cohérente avec le canon d'Aren (cheveux noirs avant l'éveil). Aucun fichier photo n'est intégré au dépôt.
 
 **À noter :** cette passe améliore les volumes du visage procédural ; elle ne garantit pas encore une ressemblance photoréaliste. Une sculpture faciale détaillée et des vues de référence face/profil seront nécessaires pour affiner la ressemblance.
+
+
+## Quatrième passe — volume facial sculpté et coiffure
+
+Le visage n'est plus une simple sphère recouverte d'éléments. La silhouette est maintenant construite par une surface faciale paramétrique à anneaux : menton resserré, mâchoire, joues, largeur des tempes et front. Les volumes du nez, du philtrum, des lèvres, des paupières et des oreilles sont différenciés. La coiffure devient une coupe courte texturée par de petites boucles noires, indépendante des accessoires de la photo source.
+
+La référence photographique sert uniquement à orienter les proportions du visage et son teint. Aucun bonnet, vêtement, décor ou autre élément de la photo n'est utilisé. Le corps et la tenue restent des éléments de personnage séparés.
+
+**État réel :** sculpture procédurale de prévisualisation avec surface faciale continue et détails en volumes ; ce n'est pas encore un scan 3D ni un sculpt manuel haute fidélité. La forme doit encore être revue dans l'atelier 3D sous plusieurs angles avant validation artistique.

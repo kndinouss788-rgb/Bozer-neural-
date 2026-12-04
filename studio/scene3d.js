@@ -256,15 +256,52 @@ function buildArenCharacter(){
  part(torsoPivot,'Col de veste',new THREE.TorusGeometry(.2,.035,8,24),jacket,[0,.69,.015],[1,.8,.8]).rotation.x=Math.PI/2;
  part(root,'Bassin',new THREE.SphereGeometry(.31,20,16),pants,[0,1.28,0],[1,.72,.82]);
  const headPivot=new THREE.Group();headPivot.name='Rig_'+token+'_Head';headPivot.position.set(0,2.57,0);root.add(headPivot);
- part(headPivot,'Visage',new THREE.SphereGeometry(.285,40,32),skinLight,[0,.1,.015],[.88,1.13,.84]);
- part(headPivot,'Mâchoire et menton',new THREE.SphereGeometry(.22,28,20),skinLight,[0,-.045,.035],[.78,.66,.83]);
- part(headPivot,'Pommette gauche',new THREE.SphereGeometry(.105,20,14),skinLight,[-.16,.035,.16],[1,.72,.55]);
- part(headPivot,'Pommette droite',new THREE.SphereGeometry(.105,20,14),skinLight,[.16,.035,.16],[1,.72,.55]);
- part(headPivot,'Oreille gauche',new THREE.SphereGeometry(.075,16,12),skin,[-.27,.09,0],[.7,1,.55]);
- part(headPivot,'Oreille droite',new THREE.SphereGeometry(.075,16,12),skin,[.27,.09,0],[.7,1,.55]);
- part(headPivot,'Chevelure',new THREE.SphereGeometry(.29,28,20),hair,[0,.29,-.035],[1.02,.66,.91]);
- part(headPivot,'Mèche avant',new THREE.SphereGeometry(.18,20,14),hair,[-.13,.27,.19],[1.1,.46,.72]);
- part(headPivot,'Mèche latérale',new THREE.ConeGeometry(.105,.27,12),hair,[.19,.2,.12],[1,1,.8]).rotation.z=-.35;
+ const faceShape=[
+  [-.235,.055,.075],[-.205,.105,.105],[-.145,.155,.125],[-.065,.195,.14],
+  [.025,.225,.145],[.12,.235,.14],[.215,.215,.125],[.30,.17,.105],[.365,.095,.075],[.39,.025,.045]
+ ];
+ const faceVertices=[],faceIndices=[],segments=64;
+ for(let ring=0;ring<faceShape.length;ring++){
+  const [y,w,d]=faceShape[ring];
+  for(let i=0;i<segments;i++){
+   const angle=(i/segments)*Math.PI*2;
+   const front=Math.cos(angle);
+   const x=Math.sin(angle)*w;
+   let z=front*d;
+   const noseZone=Math.max(0,1-Math.abs(y-.015)/.16)*Math.pow(Math.max(0,front),8);
+   z+=noseZone*.018;
+   faceVertices.push(x,y,z);
+  }
+ }
+ for(let r=0;r<faceShape.length-1;r++)for(let i=0;i<segments;i++){
+  const n=(i+1)%segments,a0=r*segments+i,a1=r*segments+n,b0=(r+1)*segments+i,b1=(r+1)*segments+n;
+  faceIndices.push(a0,b0,a1,a1,b0,b1);
+ }
+ const faceGeometry=new THREE.BufferGeometry();
+ faceGeometry.setAttribute('position',new THREE.Float32BufferAttribute(faceVertices,3));
+ faceGeometry.setIndex(faceIndices);faceGeometry.computeVertexNormals();
+ const faceMesh=part(headPivot,'Visage sculpté — silhouette faciale',faceGeometry,skinLight,[0,0,0]);
+ faceMesh.material.side=THREE.DoubleSide;
+ part(headPivot,'Pommette gauche',new THREE.SphereGeometry(.105,24,18),skinLight,[-.155,.015,.105],[1,.7,.42]);
+ part(headPivot,'Pommette droite',new THREE.SphereGeometry(.105,24,18),skinLight,[.155,.015,.105],[1,.7,.42]);
+ for(const side of [-1,1]){
+  part(headPivot,'Oreille',new THREE.SphereGeometry(.072,24,18),skin,[side*.265,.075,-.005],[.72,1.05,.58]);
+  part(headPivot,'Creux oreille',new THREE.SphereGeometry(.035,16,12),dark,[side*.278,.075,.025],[.65,.9,.28]);
+  part(headPivot,'Lobe oreille',new THREE.SphereGeometry(.032,16,12),skin,[side*.27,.015,.005],[.8,.8,.7]);
+ }
+ const scalp=part(headPivot,'Base cheveux courts',new THREE.SphereGeometry(.275,32,24),hair,[0,.285,-.035],[1.02,.68,.94]);
+ const curlGeo=new THREE.SphereGeometry(.022,7,6);
+ for(let row=0;row<7;row++){
+  const phi=.28+(row/7)*1.12;
+  const count=Math.max(8,Math.round(34*Math.sin(phi)));
+  for(let i=0;i<count;i++){
+   const theta=(i/count)*Math.PI*2+(row%2)*.12;
+   const x=.276*Math.sin(phi)*Math.cos(theta);
+   const z=.276*Math.sin(phi)*Math.sin(theta)-.035;
+   const y=.285+.19*Math.cos(phi);
+   const curl=new THREE.Mesh(curlGeo,hair);curl.name='Boucle courte';curl.position.set(x,y,z);curl.scale.set(.9,1.15,.9);curl.castShadow=true;headPivot.add(curl);
+  }
+ }
  const face={};
  for(const side of ['L','R']){
   const x=side==='L'?-.105:.105;
@@ -276,10 +313,11 @@ function buildArenCharacter(){
   const brow=new THREE.Group();brow.name='Rig_'+token+'_Brow'+side;brow.position.set(x,.205,.245);headPivot.add(brow);face['brow'+side]=brow;
   part(brow,'Sourcil',new THREE.BoxGeometry(.112,.028,.028),hair,[0,0,0]).rotation.z=side==='L'?.08:-.08;
  }
- part(headPivot,'Arête du nez',new THREE.CapsuleGeometry(.021,.105,5,10),skin,[0,.055,.255],[1,1,.9]);
- part(headPivot,'Pointe du nez',new THREE.SphereGeometry(.045,18,14),skin,[0,.005,.285],[1.12,.76,.9]);
- part(headPivot,'Aile du nez gauche',new THREE.SphereGeometry(.025,14,10),skin,[-.035,-.005,.27],[1,.72,.75]);
- part(headPivot,'Aile du nez droite',new THREE.SphereGeometry(.025,14,10),skin,[.035,-.005,.27],[1,.72,.75]);
+ part(headPivot,'Arête du nez',new THREE.CapsuleGeometry(.022,.12,6,12),skin,[0,.045,.265],[1,1.05,.95]);
+ part(headPivot,'Pointe du nez',new THREE.SphereGeometry(.046,24,18),skin,[0,-.015,.292],[1.16,.78,.92]);
+ part(headPivot,'Aile du nez gauche',new THREE.SphereGeometry(.027,18,12),skin,[-.038,-.025,.275],[1,.76,.78]);
+ part(headPivot,'Aile du nez droite',new THREE.SphereGeometry(.027,18,12),skin,[.038,-.025,.275],[1,.76,.78]);
+ part(headPivot,'Philtrum',new THREE.CapsuleGeometry(.008,.045,3,6),skin,[0,-.065,.245],[1,1,.6]);
  const mouth=new THREE.Group();mouth.name='Rig_'+token+'_Mouth';mouth.position.set(0,-.035,.264);headPivot.add(mouth);face.mouth=mouth;
  part(mouth,'Ouverture bouche',new THREE.SphereGeometry(.046,18,12),dark,[0,0,0],[1,.2,.35]);
  part(mouth,'Lèvre supérieure',new THREE.SphereGeometry(.046,18,12),new THREE.MeshStandardMaterial({color:0x713b32,roughness:.62}),[0,.004,.009],[1.02,.31,.38]);

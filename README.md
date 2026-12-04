@@ -5,7 +5,7 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 ## Ouvrir les espaces
 
 - **[Dessin et animation 2D](studio/index.html)** — dessin au doigt ou au stylet, calques, chronologie, storyboard et export PNG.
-- **[Construction 3D](studio/scene3d.html)** — décors, primitives, personnage principal Aren, dont le visage est développé à partir de la référence faciale du créateur, articulé avec expressions de base, import GLB, animations de modèles et caméra.
+- **[Construction 3D](studio/scene3d.html)** — décors, primitives, personnage principal Aren, dont le visage utilise une surface faciale procédurale sculptée et une coiffure courte texturée, guidées par la référence faciale du créateur, articulé avec expressions de base, import GLB, animations de modèles et caméra.
 - **[Production des plans](studio/production.html)** — liste ordonnée des plans, durée, notes, état d'avancement et prévisualisation du rythme.
 - **[Compositing 2D + 3D](studio/compositor.html)** — superposition de rendus 3D et de dessins 2D, transformations et export PNG.
 
