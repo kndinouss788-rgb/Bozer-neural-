@@ -47,17 +47,17 @@
       }
       clipIds.add(clip.id);
       if (!['image', 'video', 'audio', 'text'].includes(clip.kind)) fail(label + ' : type de clip invalide.');
-      if (!TRACKS.has(clip.track)) fail(label + ' : piste invalide.');
+      if (typeof clip.track !== 'string' || !TRACKS.has(clip.track)) fail(label + ' : piste invalide.');
       if (!Number.isFinite(Number(clip.start)) || Number(clip.start) < 0 || Number(clip.start) > 36000) fail(label + ' : position invalide.');
       if (!Number.isFinite(Number(clip.duration)) || Number(clip.duration) < 0.1 || Number(clip.duration) > 36000) fail(label + ' : durée invalide.');
       if (clip.kind === 'text') {
         if (clip.assetId !== null && clip.assetId !== undefined) fail(label + ' : un titre ne doit pas référencer un média.');
-        if (!clip.track.startsWith('v')) fail(label + ' : un titre doit être sur une piste vidéo.');
+        if (typeof clip.track === 'string' && !clip.track.startsWith('v')) fail(label + ' : un titre doit être sur une piste vidéo.');
       } else {
         const assetType = assets.get(clip.assetId);
         if (!assetType || assetType !== clip.kind) fail(label + ' : média associé absent ou incompatible.');
-        if (clip.kind === 'audio' && !clip.track.startsWith('a')) fail(label + ' : audio sur une piste vidéo.');
-        if (clip.kind !== 'audio' && !clip.track.startsWith('v')) fail(label + ' : média visuel sur une piste audio.');
+        if (typeof clip.track === 'string' && clip.kind === 'audio' && !clip.track.startsWith('a')) fail(label + ' : audio sur une piste vidéo.');
+        if (typeof clip.track === 'string' && clip.kind !== 'audio' && !clip.track.startsWith('v')) fail(label + ' : média visuel sur une piste audio.');
       }
       for (const key of ['sourceIn', 'volume', 'opacity', 'fadeIn', 'fadeOut']) {
         if (clip[key] !== undefined && !Number.isFinite(Number(clip[key]))) fail(label + ' : propriété ' + key + ' invalide.');
