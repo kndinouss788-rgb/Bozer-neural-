@@ -473,6 +473,7 @@ const poseTimeInput=document.querySelector('#poseTime');
 const capturePoseBtn=document.querySelector('#capturePoseBtn');
 const playPoseBtn=document.querySelector('#playPoseBtn');
 const stopPoseBtn=document.querySelector('#stopPoseBtn');
+const deletePoseBtn=document.querySelector('#deletePoseBtn');
 const poseScrub=document.querySelector('#poseScrub');
 const poseKeyCount=document.querySelector('#poseKeyCount');
 const jointControls=document.querySelector('#jointControls');
@@ -516,6 +517,7 @@ function renderPoseTrack(){
  poseKeyCount.textContent=frames.length+' pose'+(frames.length===1?'':'s');
  poseScrub.max=String(poseClockDuration*24);
  playPoseBtn.disabled=frames.length<2;
+ deletePoseBtn.disabled=!frames.length;
  capturePoseBtn.disabled=!selected;
  poseScrub.disabled=!selected||!frames.length;
 }
@@ -535,6 +537,16 @@ function capturePose(){
  if(existing>=0)frames[existing]=frame;else frames.push(frame);
  frames.sort((a,b)=>a.time-b.time);
  saveLocal();renderPoseTrack();setStatus('Pose enregistrée à '+time.toFixed(2)+' s.');
+}
+function deletePose(){
+ const frames=poseFrames();if(!selected||!frames.length)return;
+ const time=Number(poseTimeInput.value)||0;
+ let index=0;
+ frames.forEach((frame,i)=>{if(Math.abs(frame.time-time)<Math.abs(frames[index].time-time))index=i;});
+ const removed=frames.splice(index,1)[0];
+ saveLocal();renderPoseTrack();
+ if(frames.length)applyPoseAt(Math.min(time,frames[frames.length-1].time));
+ setStatus('Pose de '+removed.time.toFixed(2)+' s supprimée.');
 }
 function applyPoseAt(time){
  const frames=poseFrames();
@@ -701,6 +713,7 @@ playAssetAnimationBtn.addEventListener('click',playAssetAnimation);
 stopAssetAnimationBtn.addEventListener('click',stopAssetAnimation);
 modelInput.addEventListener('change',()=>{const file=modelInput.files?.[0];if(file)importModel(file);modelInput.value='';});
 capturePoseBtn.addEventListener('click',capturePose);
+deletePoseBtn.addEventListener('click',deletePose);
 playPoseBtn.addEventListener('click',playPoses);
 stopPoseBtn.addEventListener('click',stopPosePlayback);
 poseScrub.addEventListener('input',()=>{const time=Number(poseScrub.value)/24;poseTimeInput.value=time.toFixed(2);applyPoseAt(time);});
