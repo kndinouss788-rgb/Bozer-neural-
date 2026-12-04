@@ -16,6 +16,7 @@ Les ateliers sont séparés par fonction mais partagent la même direction de pr
 - Scènes avec primitives, éclairage, ombres, caméra orbitale, transformations.
 - Mannequin articulé hiérarchique de blocage avec animations Marche et Course.
 - Import de modèles GLB autonomes et lecture des clips intégrés si le modèle est riggé/animé.
+- Détection des os des modèles GLB skinnés : contrôles de rotation par articulation, capture/interpolation de poses et sauvegarde des rotations articulaires dans la bibliothèque locale.
 - Cache local des modèles importés dans IndexedDB.
 - Points clés de caméra, lecture interpolée et export de caméra/animations dans GLB.
 - Export d'images fixes Full HD, 4K ou 8K, selon le GPU et la mémoire.

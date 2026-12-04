@@ -103,6 +103,8 @@ function addLoadedAsset(gltf,entry){
  if(!root)throw new Error('Aucun objet 3D dans ce fichier.');
  root.name=entry.name;root.userData.assetId=entry.id;root.userData.isImportedAsset=true;root.userData.poseKeyframes=Array.isArray(entry.poseKeyframes)?entry.poseKeyframes:[];
  root.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+ const rigJoints=window.BozerSceneRigging.collectSkinnedJoints(root);
+ if(Object.keys(rigJoints).length){root.userData.joints=rigJoints;window.BozerSceneRigging.restoreJointRotations(rigJoints,entry.jointRotations||{});}
  if(entry.position)root.position.fromArray(entry.position);
  if(entry.rotation)root.rotation.fromArray(entry.rotation);
  if(entry.scale)root.scale.fromArray(entry.scale);
@@ -640,7 +642,7 @@ function saveLocal(){
   poseKeyframes:o.userData.poseKeyframes||[],
   joints:o.userData.characterRig?Object.fromEntries(Object.entries(o.userData.joints).map(([key,joint])=>[key,[joint.rotation.x,joint.rotation.y,joint.rotation.z]])):undefined
  }));
- const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale,poseKeyframes:o?(o.userData.poseKeyframes||[]):(entry.poseKeyframes||[])};});
+ const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale,poseKeyframes:o?(o.userData.poseKeyframes||[]):(entry.poseKeyframes||[]),jointRotations:o?.userData?.joints?window.BozerSceneRigging.serializeJointRotations(o.userData.joints):(entry.jointRotations||{})};});
  try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();localStorage.setItem(cameraViewStoreKey,JSON.stringify(snapshotCamera()));setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
 }
 function restore(){

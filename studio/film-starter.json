@@ -1,0 +1,58 @@
+{
+  "format": "bozer-neural-production",
+  "version": 1,
+  "title": "Nouveau film — Séquence 01",
+  "fps": 24,
+  "shots": [
+    {
+      "id": "shot-001",
+      "title": "Plan 01 — Ouverture",
+      "type": "hybrid",
+      "duration": 6,
+      "action": "Installer le lieu, l'heure et l'atmosphère sans dialogue.",
+      "camera": "Plan général fixe, puis mouvement lent si nécessaire.",
+      "assets": "Décor principal ; storyboard ; ambiance sonore.",
+      "status": "storyboard"
+    },
+    {
+      "id": "shot-002",
+      "title": "Plan 02 — Présentation du personnage",
+      "type": "2d",
+      "duration": 5,
+      "action": "Présenter le personnage par une pose lisible et une expression claire.",
+      "camera": "Plan moyen, axe à hauteur des yeux.",
+      "assets": "Character sheet ; pose clé ; décor.",
+      "status": "idea"
+    },
+    {
+      "id": "shot-003",
+      "title": "Plan 03 — Action",
+      "type": "hybrid",
+      "duration": 8,
+      "action": "Montrer une action simple en poses clés, puis ajouter les intervalles.",
+      "camera": "Plan américain ou rapproché selon l'action.",
+      "assets": "Poses clés ; intervalles ; effets éventuels.",
+      "status": "idea"
+    },
+    {
+      "id": "shot-004",
+      "title": "Plan 04 — Réaction",
+      "type": "2d",
+      "duration": 5,
+      "action": "Faire comprendre l'émotion par le visage et le langage corporel.",
+      "camera": "Gros plan ou plan rapproché.",
+      "assets": "Expressions ; animation visage ; voix si nécessaire.",
+      "status": "idea"
+    },
+    {
+      "id": "shot-005",
+      "title": "Plan 05 — Conclusion",
+      "type": "hybrid",
+      "duration": 6,
+      "action": "Terminer sur une image mémorable et laisser respirer le dernier plan.",
+      "camera": "Plan large ou composition finale.",
+      "assets": "Image finale ; titre ; voix et son.",
+      "status": "idea"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');
+const validate=require('../production-project-validation.js');
+const valid={title:'Séquence',fps:24,shots:[{id:'s1',title:'Ouverture',type:'2d',duration:4,status:'idea',action:'',camera:'',assets:''}]};
+test('accepts a valid production project',()=>assert.equal(validate(valid).valid,true));
+test('rejects malformed project without throwing',()=>assert.equal(validate(null).valid,false));
+test('rejects duplicate shot identifiers',()=>assert.equal(validate({...valid,shots:[...valid.shots,{...valid.shots[0]}]}).valid,false));
+test('rejects invalid frame rate',()=>assert.equal(validate({...valid,fps:13}).valid,false));
+test('rejects out-of-range durations',()=>assert.equal(validate({...valid,shots:[{...valid.shots[0],duration:121}]}).valid,false));
+test('rejects unknown status and technique',()=>assert.equal(validate({...valid,shots:[{...valid.shots[0],status:'published',type:'4d'}]}).valid,false));
+test('rejects overlong text fields',()=>assert.equal(validate({...valid,shots:[{...valid.shots[0],action:'x'.repeat(1801)}]}).valid,false));
+test('rejects non-object shot entries',()=>assert.equal(validate({...valid,shots:[null]}).valid,false));

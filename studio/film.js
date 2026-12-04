@@ -628,7 +628,8 @@
   async function importProjectFile(file) {
     try {
       const payload = JSON.parse(await file.text());
-      if (payload.format !== 'bozer-neural-film-project' || !Array.isArray(payload.assets) || !Array.isArray(payload.clips)) throw new Error('Fichier de projet BOZER NEURAL non reconnu.');
+      const validation = window.BozerFilmProjectValidation(payload);
+      if (!validation.valid) throw new Error(validation.errors.slice(0, 3).join(' '));
       clearAssetUrls();
       state.assets = [];
       for (const entry of payload.assets) {
