@@ -16,4 +16,5 @@ assert.equal(validate({ ...valid, clips: [{ ...valid.clips[0], track: 'a1' }] })
 assert.equal(validate({ ...valid, clips: [{ ...valid.clips[0], duration: Infinity }] }).valid, false, 'non-finite durations are rejected');
 assert.equal(validate({ ...valid, assets: [{ ...valid.assets[0], id: 'img-1' }, { ...valid.assets[0] }] }).valid, false, 'duplicate media IDs are rejected');
 assert.equal(validate(null).valid, false, 'empty payloads are rejected');
-console.log('Film project validation: 7 tests passed.');
+assert.equal(validate({ ...valid, clips: [{ ...valid.clips[0], track: undefined }] }).valid, false, 'missing track values are rejected without crashing');
+console.log('Film project validation: 8 tests passed.');
