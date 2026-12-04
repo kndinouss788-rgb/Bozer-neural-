@@ -7,6 +7,7 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 - **[Démarrer un film](studio/DEMARRER-UN-FILM.md)** — pipeline concret, conventions de fichiers, limites techniques et kit de découpage réutilisable [JSON](studio/film-starter.json).
 
 - **[Dessin et animation 2D](studio/index.html)** — dessin au doigt ou au stylet, calques, chronologie, storyboard et export PNG.
+- **[Court animé : Aren — Le réveil](studio/aren-short.html)** — première séquence expérimentale de 10 secondes, animation vectorielle 2D intégrée au dépôt.
 - **[Construction 3D](studio/scene3d.html)** — atelier généraliste de décors, primitives, personnages de prévisualisation, import GLB, animations de modèles et caméra. Aren est un exemple de contenu de démonstration, pas le personnage imposé au studio.
 - **[Production des plans](studio/production.html)** — liste ordonnée des plans, durée, notes, état d'avancement et prévisualisation du rythme.
 - **[Compositing 2D + 3D](studio/compositor.html)** — superposition de rendus 3D et de dessins 2D, transformations et export PNG.\n- **[Montage final](studio/film.html)** — montage multipiste, pistes vidéo/audio, titres, découpe de clips, fondus, enregistrement de voix et export WebM avec mixage audio.
