@@ -721,7 +721,9 @@
           source.buffer = buffer;
           gain.gain.value = Math.max(0, Math.min(2, Number(clip.volume) || 0));
           source.connect(gain).connect(destination);
-          source.start(audioContext.currentTime + Math.max(0, clip.start), offset, length);
+          const clipStart = audioContext.currentTime + Math.max(0, clip.start);
+          window.BozerFilmAudioEnvelope.schedule(gain.gain, clip, clipStart, length);
+          source.start(clipStart, offset, length);
         }
       }
       stream = canvas.captureStream(state.fps);
