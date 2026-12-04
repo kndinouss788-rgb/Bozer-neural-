@@ -237,8 +237,8 @@ function addCharacterRig(){
 function buildArenCharacter(){
  const token=makeId().replace(/[^a-zA-Z0-9]/g,'').slice(-8);
  const root=new THREE.Group();root.name='Aren — avant l’éveil';root.userData.characterRig=true;root.userData.characterStyle='aren';
- const skin=new THREE.MeshStandardMaterial({color:0xc99572,roughness:.82});
- const skinLight=new THREE.MeshStandardMaterial({color:0xd6a27e,roughness:.8});
+ const skin=new THREE.MeshStandardMaterial({color:0x82452f,roughness:.82});
+ const skinLight=new THREE.MeshStandardMaterial({color:0x96583f,roughness:.8});
  const hair=new THREE.MeshStandardMaterial({color:0x17191d,roughness:.86});
  const jacket=new THREE.MeshStandardMaterial({color:0xe7e9e7,roughness:.72});
  const shirt=new THREE.MeshStandardMaterial({color:0x37434b,roughness:.82});
@@ -256,7 +256,10 @@ function buildArenCharacter(){
  part(torsoPivot,'Col de veste',new THREE.TorusGeometry(.2,.035,8,24),jacket,[0,.69,.015],[1,.8,.8]).rotation.x=Math.PI/2;
  part(root,'Bassin',new THREE.SphereGeometry(.31,20,16),pants,[0,1.28,0],[1,.72,.82]);
  const headPivot=new THREE.Group();headPivot.name='Rig_'+token+'_Head';headPivot.position.set(0,2.57,0);root.add(headPivot);
- part(headPivot,'Visage',new THREE.SphereGeometry(.285,32,26),skinLight,[0,.1,.015],[.86,1.12,.82]);
+ part(headPivot,'Visage',new THREE.SphereGeometry(.285,40,32),skinLight,[0,.1,.015],[.88,1.13,.84]);
+ part(headPivot,'Mâchoire et menton',new THREE.SphereGeometry(.22,28,20),skinLight,[0,-.045,.035],[.78,.66,.83]);
+ part(headPivot,'Pommette gauche',new THREE.SphereGeometry(.105,20,14),skinLight,[-.16,.035,.16],[1,.72,.55]);
+ part(headPivot,'Pommette droite',new THREE.SphereGeometry(.105,20,14),skinLight,[.16,.035,.16],[1,.72,.55]);
  part(headPivot,'Oreille gauche',new THREE.SphereGeometry(.075,16,12),skin,[-.27,.09,0],[.7,1,.55]);
  part(headPivot,'Oreille droite',new THREE.SphereGeometry(.075,16,12),skin,[.27,.09,0],[.7,1,.55]);
  part(headPivot,'Chevelure',new THREE.SphereGeometry(.29,28,20),hair,[0,.29,-.035],[1.02,.66,.91]);
@@ -265,18 +268,22 @@ function buildArenCharacter(){
  const face={};
  for(const side of ['L','R']){
   const x=side==='L'?-.105:.105;
-  const eye=new THREE.Group();eye.name='Rig_'+token+'_Eye'+side;eye.position.set(x,.12,.246);headPivot.add(eye);face['eye'+side]=eye;
-  part(eye,'Œil blanc',new THREE.SphereGeometry(.047,18,14),white,[0,0,0],[1,.82,.45]);
+  const eye=new THREE.Group();eye.name='Rig_'+token+'_Eye'+side;eye.position.set(x,.125,.248);headPivot.add(eye);face['eye'+side]=eye;
+  part(eye,'Œil blanc',new THREE.SphereGeometry(.055,20,16),white,[0,0,0],[1,.72,.42]);
   const irisPivot=new THREE.Group();irisPivot.name='Rig_'+token+'_Iris'+side;irisPivot.position.set(0,-.005,.02);eye.add(irisPivot);face['iris'+side]=irisPivot;
-  part(irisPivot,'Iris brun',new THREE.SphereGeometry(.025,14,10),iris,[0,0,0],[1,1,.48]);
+  part(irisPivot,'Iris brun',new THREE.SphereGeometry(.028,16,12),iris,[0,0,0],[1,1,.48]);
   part(irisPivot,'Pupille',new THREE.SphereGeometry(.012,12,8),dark,[0,0,.012],[1,1,.5]);
   const brow=new THREE.Group();brow.name='Rig_'+token+'_Brow'+side;brow.position.set(x,.205,.245);headPivot.add(brow);face['brow'+side]=brow;
-  part(brow,'Sourcil',new THREE.BoxGeometry(.095,.022,.025),hair,[0,0,0]).rotation.z=side==='L'?.08:-.08;
+  part(brow,'Sourcil',new THREE.BoxGeometry(.112,.028,.028),hair,[0,0,0]).rotation.z=side==='L'?.08:-.08;
  }
- part(headPivot,'Nez',new THREE.SphereGeometry(.035,12,10),skin,[0,.045,.275],[.72,1.1,.7]);
+ part(headPivot,'Arête du nez',new THREE.CapsuleGeometry(.021,.105,5,10),skin,[0,.055,.255],[1,1,.9]);
+ part(headPivot,'Pointe du nez',new THREE.SphereGeometry(.045,18,14),skin,[0,.005,.285],[1.12,.76,.9]);
+ part(headPivot,'Aile du nez gauche',new THREE.SphereGeometry(.025,14,10),skin,[-.035,-.005,.27],[1,.72,.75]);
+ part(headPivot,'Aile du nez droite',new THREE.SphereGeometry(.025,14,10),skin,[.035,-.005,.27],[1,.72,.75]);
  const mouth=new THREE.Group();mouth.name='Rig_'+token+'_Mouth';mouth.position.set(0,-.035,.264);headPivot.add(mouth);face.mouth=mouth;
- part(mouth,'Ouverture bouche',new THREE.SphereGeometry(.045,18,12),dark,[0,0,0],[1,.12,.35]);
- part(mouth,'Lèvre inférieure',new THREE.SphereGeometry(.035,14,10),skin,[0,-.012,.008],[1,.16,.32]);
+ part(mouth,'Ouverture bouche',new THREE.SphereGeometry(.046,18,12),dark,[0,0,0],[1,.2,.35]);
+ part(mouth,'Lèvre supérieure',new THREE.SphereGeometry(.046,18,12),new THREE.MeshStandardMaterial({color:0x713b32,roughness:.62}),[0,.004,.009],[1.02,.31,.38]);
+ part(mouth,'Lèvre inférieure',new THREE.SphereGeometry(.047,18,12),new THREE.MeshStandardMaterial({color:0x9b594b,roughness:.58}),[0,-.018,.012],[1.02,.28,.38]);
  part(root,'Cou',new THREE.CylinderGeometry(.09,.105,.2,16),skin,[0,2.48,0]);
  const joints={head:headPivot,torso:torsoPivot};
  function limb(name,x,y,length,radius,material,foot=false){
