@@ -285,7 +285,7 @@
         const id = event.dataTransfer.getData('text/bozer-asset');
         const asset = state.assets.find((item) => item.id === id);
         if (!asset) return;
-        const x = event.clientX - container.getBoundingClientRect().left;
+        const x = event.clientX - container.getBoundingClientRect().left + $('timelineScroll').scrollLeft;
         let targetTrack = track;
         if (asset.type === 'audio' && targetTrack.startsWith('v')) targetTrack = 'a1';
         if (asset.type !== 'audio' && targetTrack.startsWith('a')) targetTrack = 'v1';
@@ -787,6 +787,8 @@
     $('projectTitle').addEventListener('input', () => { state.title = $('projectTitle').value; scheduleSave(); });
     $('saveProjectBtn').addEventListener('click', () => saveProject(true));
     $('exportProjectBtn').addEventListener('click', exportProject);
+    $('importProjectBtn').addEventListener('click', () => $('projectInput').click());
+    $('projectInput').addEventListener('change', async (event) => { const file = event.target.files && event.target.files[0]; if (file) await importProjectFile(file); event.target.value = ''; });
     $('clipInspector').addEventListener('submit', applyInspector);
     $('clipVolume').addEventListener('input', () => $('volumeValue').textContent = Math.round(Number($('clipVolume').value) * 100) + ' %');
     $('clipOpacity').addEventListener('input', () => $('opacityValue').textContent = Math.round(Number($('clipOpacity').value) * 100) + ' %');
