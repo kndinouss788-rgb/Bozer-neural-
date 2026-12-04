@@ -369,8 +369,8 @@ function buildArenCharacter(){
  const idle=[
   new THREE.NumberKeyframeTrack(joints.torso.name+'.scale[y]',[0,1.6,3.2],[1,1.012,1]),
   new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',[0,1.6,3.2],[0,.025,0]),
-  new THREE.NumberKeyframeTrack(face.eyeL.name+'.scale[y]'],[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1]),
-  new THREE.NumberKeyframeTrack(face.eyeR.name+'.scale[y]'],[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1])
+  new THREE.NumberKeyframeTrack(face.eyeL.name+'.scale[y]',[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1]),
+  new THREE.NumberKeyframeTrack(face.eyeR.name+'.scale[y]',[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1])
  ];
  const smile=[
   new THREE.NumberKeyframeTrack(mouth.name+'.scale[y]',[0,.6,1.2],[1,1.5,1.5]),
@@ -473,18 +473,51 @@ const poseTimeInput=document.querySelector('#poseTime');
 const capturePoseBtn=document.querySelector('#capturePoseBtn');
 const playPoseBtn=document.querySelector('#playPoseBtn');
 const stopPoseBtn=document.querySelector('#stopPoseBtn');
+const deletePoseBtn=document.querySelector('#deletePoseBtn');
 const poseScrub=document.querySelector('#poseScrub');
 const poseKeyCount=document.querySelector('#poseKeyCount');
+const jointControls=document.querySelector('#jointControls');
 let poseAnimationFrame=null;
 let posePlaybackStart=0;
 let posePlaybackFrom=0;
 const poseClockDuration=10;
 function poseFrames(){return selected?.userData?.poseKeyframes||[];}
+
+function renderJointControls(obj){
+ jointControls.replaceChildren();
+ const joints=obj?.userData?.joints;
+ if(!joints||!Object.keys(joints).length){
+  const note=document.createElement('small');note.textContent='Sélectionne Aren ou un personnage articulé pour régler ses articulations.';jointControls.append(note);return;
+ }
+ const labels={head:'Tête',torso:'Buste',leftArm:'Bras gauche',rightArm:'Bras droit',leftForearm:'Avant-bras gauche',rightForearm:'Avant-bras droit',leftHand:'Main gauche',rightHand:'Main droite',leftLeg:'Jambe gauche',rightLeg:'Jambe droite',leftKnee:'Genou gauche',rightKnee:'Genou droit',leftFoot:'Pied gauche',rightFoot:'Pied droit'};
+ Object.entries(joints).forEach(([key,joint])=>{
+  const axis=key==='head'?'y':key==='torso'?'z':'x';
+  const row=document.createElement('label');row.className='joint-control';
+  const caption=document.createElement('span');caption.textContent=labels[key]||key;
+  const value=document.createElement('output');value.textContent=Math.round(THREE.MathUtils.radToDeg(joint.rotation[axis]))+'°';
+  const slider=document.createElement('input');slider.type='range';slider.min='-150';slider.max='150';slider.step='1';slider.value=String(Math.round(THREE.MathUtils.radToDeg(joint.rotation[axis])));
+  slider.setAttribute('aria-label',(labels[key]||key)+' — rotation');
+  slider.addEventListener('input',()=>{
+   joint.rotation[axis]=THREE.MathUtils.degToRad(Number(slider.value));
+   value.textContent=slider.value+'°';renderer.render(scene,camera);
+  });
+  slider.addEventListener('change',saveLocal);
+  row.append(caption,slider,value);jointControls.append(row);
+ });
+ const reset=document.createElement('button');reset.type='button';reset.className='joint-reset';reset.textContent='Réinitialiser les articulations';
+ reset.addEventListener('click',()=>{
+  Object.values(joints).forEach(joint=>joint.rotation.set(0,0,0));
+  renderJointControls(obj);saveLocal();renderer.render(scene,camera);setStatus('Articulations réinitialisées.');
+ });
+ jointControls.append(reset);
+}
+
 function renderPoseTrack(){
  const frames=poseFrames();
  poseKeyCount.textContent=frames.length+' pose'+(frames.length===1?'':'s');
  poseScrub.max=String(poseClockDuration*24);
  playPoseBtn.disabled=frames.length<2;
+ deletePoseBtn.disabled=!frames.length;
  capturePoseBtn.disabled=!selected;
  poseScrub.disabled=!selected||!frames.length;
 }
@@ -504,6 +537,16 @@ function capturePose(){
  if(existing>=0)frames[existing]=frame;else frames.push(frame);
  frames.sort((a,b)=>a.time-b.time);
  saveLocal();renderPoseTrack();setStatus('Pose enregistrée à '+time.toFixed(2)+' s.');
+}
+function deletePose(){
+ const frames=poseFrames();if(!selected||!frames.length)return;
+ const time=Number(poseTimeInput.value)||0;
+ let index=0;
+ frames.forEach((frame,i)=>{if(Math.abs(frame.time-time)<Math.abs(frames[index].time-time))index=i;});
+ const removed=frames.splice(index,1)[0];
+ saveLocal();renderPoseTrack();
+ if(frames.length)applyPoseAt(Math.min(time,frames[frames.length-1].time));
+ setStatus('Pose de '+removed.time.toFixed(2)+' s supprimée.');
 }
 function applyPoseAt(time){
  const frames=poseFrames();
@@ -571,6 +614,7 @@ function select(obj){
  else{document.querySelector('#selectedName').textContent='Aucun objet';nameInput.value='';}
  updateAnimationControls(obj);
  renderPoseTrack();
+ renderJointControls(obj);
 }
 function add(kind){
  if(kind==='character'){addCharacterRig();return;}
@@ -669,6 +713,7 @@ playAssetAnimationBtn.addEventListener('click',playAssetAnimation);
 stopAssetAnimationBtn.addEventListener('click',stopAssetAnimation);
 modelInput.addEventListener('change',()=>{const file=modelInput.files?.[0];if(file)importModel(file);modelInput.value='';});
 capturePoseBtn.addEventListener('click',capturePose);
+deletePoseBtn.addEventListener('click',deletePose);
 playPoseBtn.addEventListener('click',playPoses);
 stopPoseBtn.addEventListener('click',stopPosePlayback);
 poseScrub.addEventListener('input',()=>{const time=Number(poseScrub.value)/24;poseTimeInput.value=time.toFixed(2);applyPoseAt(time);});
