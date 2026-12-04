@@ -36,6 +36,13 @@
 <input id="cameraScrub" type="range" min="0" max="0" value="0" aria-label="Parcourir les positions de caméra">
 <div class="toolrow"><small id="cameraKeyCount">0 position</small><button id="clearCameraBtn">Effacer</button></div>
 <div class="rule"></div>
+<div class="eyebrow">ANIMATION PAR POSES</div>
+<label class="pose-label" for="poseTime">Temps de la pose (secondes)</label>
+<input id="poseTime" type="number" min="0" max="10" step="0.1" value="0">
+<div class="toolrow"><button id="capturePoseBtn" disabled>＋ Capturer la pose</button><button id="playPoseBtn" disabled>▶ Lire les poses</button></div>
+<input id="poseScrub" type="range" min="0" max="240" value="0" disabled aria-label="Parcourir les poses">
+<div class="toolrow"><small id="poseKeyCount">0 pose</small><button id="stopPoseBtn">Stop</button></div>
+<div class="rule"></div>
 <div class="eyebrow">TRANSFORMER</div>
 <div class="toolrow"><button data-mode="translate" class="selected">Déplacer</button><button data-mode="rotate">Tourner</button></div>
 <button data-mode="scale">Redimensionner</button>
