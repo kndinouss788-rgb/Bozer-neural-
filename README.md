@@ -28,11 +28,14 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 - Captures de positions caméra, interpolation de la trajectoire et export GLB incluant les clips du modèle et la caméra animée.
 - Export d'une image fixe de la scène en Full HD, 4K ou 8K si les limites du GPU le permettent.
 
-### Production et compositing
+### Production, compositing et montage final
 - Découpage en plans 2D, 3D ou hybrides, ordre, durée, intention/action, notes caméra, ressources et état.
 - Prévisualisation temporisée de la séquence et calcul du nombre d'images à la cadence choisie.
 - Compositeur d'images avec import PNG/JPG/WebP, pile de calques, visibilité, verrouillage, position, échelle, rotation et opacité.
 - Export du composite en 1280, Full HD, 2K, 4K ou 8K PNG.
+- Montage multipiste avec deux pistes vidéo et deux pistes audio, import de médias, déplacement des clips, coupe au curseur, réglage des points d'entrée, de la durée, du volume, de l'opacité et des fondus.
+- Enregistrement de voix depuis le microphone, titres incrustés, prévisualisation audio/vidéo, sauvegarde locale IndexedDB et export/import d'une archive JSON autonome contenant les médias.
+- Export vidéo WebM avec mixage des pistes audio et cadence réglable. Le rendu est effectué en temps réel par le navigateur.
 
 ## Sauvegarde
 
