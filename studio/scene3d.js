@@ -369,8 +369,8 @@ function buildArenCharacter(){
  const idle=[
   new THREE.NumberKeyframeTrack(joints.torso.name+'.scale[y]',[0,1.6,3.2],[1,1.012,1]),
   new THREE.NumberKeyframeTrack(joints.head.name+'.rotation[y]',[0,1.6,3.2],[0,.025,0]),
-  new THREE.NumberKeyframeTrack(face.eyeL.name+'.scale[y]'],[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1]),
-  new THREE.NumberKeyframeTrack(face.eyeR.name+'.scale[y]'],[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1])
+  new THREE.NumberKeyframeTrack(face.eyeL.name+'.scale[y]',[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1]),
+  new THREE.NumberKeyframeTrack(face.eyeR.name+'.scale[y]',[0,1.35,1.43,1.51,2.85,2.93,3.01,3.2],[1,1,.08,1,1,.08,1,1])
  ];
  const smile=[
   new THREE.NumberKeyframeTrack(mouth.name+'.scale[y]',[0,.6,1.2],[1,1.5,1.5]),
