@@ -18,6 +18,7 @@ Les ateliers sont séparés par fonction mais partagent la même direction de pr
 - Import de modèles GLB autonomes et lecture des clips intégrés si le modèle est riggé/animé.
 - Cache local des modèles importés dans IndexedDB.
 - Points clés de caméra, lecture interpolée et export de caméra/animations dans GLB.
+- Capture de poses d'objets/personnages à un temps choisi, interpolation position/rotation/échelle et articulations, lecture, sauvegarde locale et export des trajectoires vers GLB.
 - Export d'images fixes Full HD, 4K ou 8K, selon le GPU et la mémoire.
 
 ### 3. Production desk
@@ -46,7 +47,7 @@ Les ateliers sont séparés par fonction mais partagent la même direction de pr
 ## Étapes restantes pour une chaîne professionnelle
 
 - Calques 2D avec outils de sélection, remplissage, transformation et stabilisation du trait.
-- Rigging/skin weights complet, éditeur de squelettes et animation/keyframes 3D créées dans le studio.
+- Rigging/skin weights complet, éditeur de squelettes et animation/keyframes 3D avancées (courbes Bézier, tangentes, dope sheet multi-personnages).
 - Timeline caméra avec interpolation éditable et animation de tous les objets.
 - Échanges natifs de plans et de médias entre ateliers, sans import/export manuel.
 - Compositing animé, séquences multi-plans, pistes audio/dialogues, synchronisation labiale.
