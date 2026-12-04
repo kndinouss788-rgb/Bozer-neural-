@@ -168,6 +168,7 @@
     const id = uid('asset');
     const url = URL.createObjectURL(file);
     const metadata = await readMediaMetadata(file, type, url);
+    URL.revokeObjectURL(url);
     const meta = { id, name: file.name, type, mime: file.type || 'application/octet-stream', size: file.size, duration: metadata.duration, width: metadata.width, height: metadata.height };
     try {
       await dbRequest('assets', 'readwrite', (store) => store.put({ id, blob: file }));
