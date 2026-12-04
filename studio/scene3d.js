@@ -101,7 +101,7 @@ function renderAssets(){
 function addLoadedAsset(gltf,entry){
  const root=gltf.scene||gltf.scenes?.[0];
  if(!root)throw new Error('Aucun objet 3D dans ce fichier.');
- root.name=entry.name;root.userData.assetId=entry.id;root.userData.isImportedAsset=true;
+ root.name=entry.name;root.userData.assetId=entry.id;root.userData.isImportedAsset=true;root.userData.poseKeyframes=Array.isArray(entry.poseKeyframes)?entry.poseKeyframes:[];
  root.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
  if(entry.position)root.position.fromArray(entry.position);
  if(entry.rotation)root.rotation.fromArray(entry.rotation);
@@ -570,6 +570,7 @@ function select(obj){
  if(obj){transform.attach(obj);document.querySelector('#selectedName').textContent=obj.name;nameInput.value=obj.name;}
  else{document.querySelector('#selectedName').textContent='Aucun objet';nameInput.value='';}
  updateAnimationControls(obj);
+ renderPoseTrack();
 }
 function add(kind){
  if(kind==='character'){addCharacterRig();return;}
@@ -587,10 +588,11 @@ function saveLocal(){
  const data=objects.filter(o=>o.userData.primitiveKind||o.userData.characterRig||o.userData.presetKind).map(o=>({
   name:o.name,kind:o.userData.characterRig?'character':(o.userData.presetKind||o.userData.primitiveKind),preset:o.userData.characterStyle||null,
   position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),
-  color:o.material?.color?.getHex?.()||0xd7e2e8,\n   poseKeyframes:o.userData.poseKeyframes||[],
+  color:o.material?.color?.getHex?.()||0xd7e2e8,
+  poseKeyframes:o.userData.poseKeyframes||[],
   joints:o.userData.characterRig?Object.fromEntries(Object.entries(o.userData.joints).map(([key,joint])=>[key,[joint.rotation.x,joint.rotation.y,joint.rotation.z]])):undefined
  }));
- const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale};});
+ const assetTransforms=assetEntries.map(entry=>{const o=objects.find(item=>item.userData.assetId===entry.id);return{...entry,position:o?o.position.toArray():entry.position,rotation:o?o.rotation.toArray():entry.rotation,scale:o?o.scale.toArray():entry.scale,poseKeyframes:o?(o.userData.poseKeyframes||[]):(entry.poseKeyframes||[])};});
  try{localStorage.setItem('bozerNeuralScene3D.v1',JSON.stringify(data));localStorage.setItem(assetStoreKey,JSON.stringify(assetTransforms));saveCameraFrames();localStorage.setItem(cameraViewStoreKey,JSON.stringify(snapshotCamera()));setStatus('Scène, assets et caméra sauvegardés sur cet appareil');}catch(e){setStatus('Sauvegarde impossible : exporte la scène GLB');}
 }
 function restore(){
@@ -607,7 +609,7 @@ function restore(){
     const g=d.kind==='sphere'?new THREE.SphereGeometry(.8,32,24):d.kind==='plane'?new THREE.BoxGeometry(5,.12,5):new THREE.BoxGeometry(1.6,1.6,1.6);
     object=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:d.color||0xd7e2e8,roughness:.62}));object.userData.primitiveKind=d.kind||'box';object.castShadow=true;object.receiveShadow=true;
    }
-   object.name=d.name;object.position.fromArray(d.position||[0,0,0]);object.rotation.fromArray(d.rotation||[0,0,0]);object.scale.fromArray(d.scale||[1,1,1]);scene.add(object);objects.push(object);
+   object.name=d.name;object.userData.poseKeyframes=Array.isArray(d.poseKeyframes)?d.poseKeyframes:[];object.position.fromArray(d.position||[0,0,0]);object.rotation.fromArray(d.rotation||[0,0,0]);object.scale.fromArray(d.scale||[1,1,1]);scene.add(object);objects.push(object);
   });
   cameraFrames=JSON.parse(localStorage.getItem(cameraStoreKey)||'[]');if(!Array.isArray(cameraFrames))cameraFrames=[];renderCameraTrack();
   const savedView=JSON.parse(localStorage.getItem(cameraViewStoreKey)||'null');
@@ -637,6 +639,13 @@ document.querySelector('#export').addEventListener('click',async()=>{try{
     new THREE.QuaternionKeyframeTrack(object.name+'.quaternion',times,rotations),
     new THREE.VectorKeyframeTrack(object.name+'.scale',times,scales)
    ];
+   if(object.userData.joints){
+    Object.entries(object.userData.joints).forEach(([jointName,joint])=>{
+     const values=[];
+     frames.forEach(frame=>values.push(...(frame.joints?.[jointName]||joint.quaternion.toArray())));
+     tracks.push(new THREE.QuaternionKeyframeTrack(joint.name+'.quaternion',times,values));
+    });
+   }
    clips.push(new THREE.AnimationClip('Poses — '+object.name,times[times.length-1],tracks));
   }
  });
