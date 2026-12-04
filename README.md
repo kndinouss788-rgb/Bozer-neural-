@@ -26,6 +26,7 @@ Ce dépôt contient les outils créatifs de **BOZER NEURAL**, indépendants de l
 - Import de modèles GLB autonomes. Les animations incluses dans le fichier peuvent être sélectionnées et lues.
 - Bibliothèque GLB locale stockée dans IndexedDB, sauvegarde de la scène et de ses transformations.
 - Captures de positions caméra, interpolation de la trajectoire et export GLB incluant les clips du modèle et la caméra animée.
+- Animation par poses clés des objets et personnages : capture à un temps donné, interpolation des transformations et articulations, lecture, sauvegarde locale et export des poses vers GLB.
 - Export d'une image fixe de la scène en Full HD, 4K ou 8K si les limites du GPU le permettent.
 
 ### Production, compositing et montage final
@@ -43,7 +44,7 @@ Les projets sont enregistrés localement dans le navigateur. Les scènes 3D et l
 
 ## Limites importantes
 
-Le studio dispose d'une chaîne de préproduction et d'un premier poste de postproduction, mais il ne remplace pas encore une suite cinéma professionnelle. Le personnage Aren est un modèle procédural stylisé : le rig 3D n'a pas encore de skin weights avancés ni d'éditeur d'animation/keyframes complet. Les modèles importés doivent déjà contenir leur rig et leurs clips si l'on veut les animer. Le montage exporte en WebM selon les codecs pris en charge par le navigateur ; il ne produit pas encore de MP4 natif. Le son intégré aux fichiers vidéo importés doit être ajouté séparément comme média audio pour être mixé. La synchronisation labiale phonème par phonème, le compositing d'effets animés, le rendu multipasse, le contrôle de couleur professionnel et la génération automatique d'assets ne sont pas implémentés.
+Le studio dispose d'une chaîne de préproduction et d'un premier poste de postproduction, mais il ne remplace pas encore une suite cinéma professionnelle. Le personnage Aren est un modèle procédural stylisé : le rig 3D n'a pas encore de skin weights avancés ni d'éditeur de courbes/tangentes et de dope sheet multi-personnages. Les modèles importés doivent déjà contenir leur rig et leurs clips si l'on veut les animer. Le montage exporte en WebM selon les codecs pris en charge par le navigateur ; il ne produit pas encore de MP4 natif. Le son intégré aux fichiers vidéo importés doit être ajouté séparément comme média audio pour être mixé. La synchronisation labiale phonème par phonème, le compositing d'effets animés, le rendu multipasse, le contrôle de couleur professionnel et la génération automatique d'assets ne sont pas implémentés.
 
 La 3D charge Three.js depuis un CDN : connexion internet et navigateur WebGL requis. Les exports 4K/8K peuvent échouer sur des appareils dont le GPU ou la mémoire est limités.
 
