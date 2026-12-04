@@ -550,7 +550,25 @@ nameInput.addEventListener('change',()=>{if(selected){selected.name=nameInput.va
 document.querySelector('#export').addEventListener('click',async()=>{try{
  const exporter=new GLTFExporter(),exportRoot=new THREE.Group(),clips=[];
  exportRoot.name='BOZER NEURAL Scene';
- objects.forEach(object=>{exportRoot.add(object.clone(true));const data=modelAnimations.get(object);if(data?.clips?.length)clips.push(...data.clips);});
+ objects.forEach(object=>{
+  exportRoot.add(object.clone(true));
+  const data=modelAnimations.get(object);
+  if(data?.clips?.length)clips.push(...data.clips);
+  const frames=object.userData.poseKeyframes||[];
+  if(frames.length>1){
+   const times=frames.map(frame=>frame.time),positions=[],rotations=[],scales=[];
+   frames.forEach(frame=>{positions.push(...frame.position);rotations.push(...frame.rotation);scales.push(...frame.scale);});
+   const tracks=[new THREE.VectorKeyframeTrack(object.name+'.position',times,positions),new THREE.QuaternionKeyframeTrack(object.name+'.quaternion',times,rotations),new THREE.VectorKeyframeTrack(object.name+'.scale',times,scales)];
+   if(object.userData.joints){
+    Object.entries(object.userData.joints).forEach(([jointName,joint])=>{
+     const values=[];
+     frames.forEach(frame=>values.push(...(frame.joints?.[jointName]||joint.quaternion.toArray())));
+     tracks.push(new THREE.QuaternionKeyframeTrack(joint.name+'.quaternion',times,values));
+    });
+   }
+   clips.push(new THREE.AnimationClip('Poses — '+object.name,times[times.length-1],tracks));
+  }
+ });
  if(cameraFrames.length>1){
   const cameraNode=camera.clone();cameraNode.name='BOZER_CinematicCamera';exportRoot.add(cameraNode);
   const times=cameraFrames.map((frame,index)=>index*1.8),positions=[],quaternions=[];
