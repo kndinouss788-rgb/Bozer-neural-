@@ -27,12 +27,13 @@
     <div class="toolgroup">
       <button id="splitBtn">✂ Couper au curseur</button>
       <button id="deleteClipBtn" class="danger" disabled>Supprimer le clip</button>
-      <button id="saveProjectBtn">Enregistrer</button>
+      <button id="saveProjectBtn">Enregistrer</button><button id="importProjectBtn">Importer projet</button>
       <button id="exportProjectBtn">Exporter projet</button>
       <button class="primary" id="renderBtn">Exporter la vidéo</button>
     </div>
     <input id="visualInput" type="file" accept="image/*,video/*" multiple hidden>
     <input id="audioInput" type="file" accept="audio/*" multiple hidden>
+    <input id="projectInput" type="file" accept=".json,application/json" hidden>
   </section>
 
   <section class="editor-grid">
