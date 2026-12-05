@@ -630,27 +630,56 @@
       const payload = JSON.parse(await file.text());
       const validation = window.BozerFilmProjectValidation(payload);
       if (!validation.valid) throw new Error(validation.errors.slice(0, 3).join(' '));
-      clearAssetUrls();
-      state.assets = [];
+
+      // Decode every asset before touching the current project or IndexedDB.
+      const staged = [];
       for (const entry of payload.assets) {
         const response = await fetch(entry.data);
+        if (!response.ok) throw new Error('Lecture du média impossible : ' + entry.name);
         const blob = await response.blob();
-        await dbRequest('assets', 'readwrite', (store) => store.put({ id: entry.id, blob }));
-        const meta = { id: entry.id, name: entry.name, type: entry.type, mime: entry.mime, size: entry.size, duration: entry.duration, width: entry.width, height: entry.height };
-        const hydrated = await hydrateAsset(meta);
-        if (hydrated) state.assets.push(hydrated);
+        if (!blob.size) throw new Error('Média vide ou illisible : ' + entry.name);
+        const mime = String(entry.mime || '').toLowerCase();
+        if (mime && blob.type && mime !== blob.type.toLowerCase()) {
+          throw new Error('Type MIME incohérent : ' + entry.name);
+        }
+        staged.push({
+          meta: { id: entry.id, name: entry.name, type: entry.type, mime: entry.mime, size: blob.size, duration: entry.duration, width: entry.width, height: entry.height },
+          blob
+        });
       }
-      state.title = payload.title || state.title;
-      state.fps = Number(payload.fps) || 24;
+
+      // Commit assets and project record together: either all writes succeed or none do.
+      await new Promise((resolve, reject) => {
+        const tx = state.db.transaction(['assets', 'projects'], 'readwrite');
+        const assetStore = tx.objectStore('assets');
+        staged.forEach((item) => assetStore.put({ id: item.meta.id, blob: item.blob }));
+        tx.objectStore('projects').put({
+          id: PROJECT_ID, title: payload.title, fps: Number(payload.fps),
+          assets: staged.map((item) => item.meta), clips: payload.clips,
+          updatedAt: new Date().toISOString()
+        });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error('Écriture du projet impossible'));
+        tx.onabort = () => reject(tx.error || new Error('Import annulé par le stockage'));
+      });
+
+      const hydratedAssets = [];
+      for (const item of staged) {
+        const hydrated = await hydrateAsset(item.meta);
+        if (hydrated) hydratedAssets.push(hydrated);
+      }
+      clearAssetUrls();
+      state.assets = hydratedAssets;
+      state.title = payload.title;
+      state.fps = Number(payload.fps);
       state.clips = payload.clips;
       state.selectedId = null;
       state.playhead = 0;
-      await saveProject(false);
       renderAll();
       drawFrame(0);
       toast('Projet importé avec ses médias.');
     } catch (error) {
-      toast('Import impossible : ' + error.message);
+      toast('Import impossible : ' + error.message + '. Le projet ouvert a été conservé.');
     }
   }
   async function recordVoice() {
