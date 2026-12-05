@@ -663,12 +663,12 @@
         tx.onabort = () => reject(tx.error || new Error('Import annulé par le stockage'));
       });
 
+      clearAssetUrls();
       const hydratedAssets = [];
       for (const item of staged) {
         const hydrated = await hydrateAsset(item.meta);
         if (hydrated) hydratedAssets.push(hydrated);
       }
-      clearAssetUrls();
       state.assets = hydratedAssets;
       state.title = payload.title;
       state.fps = Number(payload.fps);
