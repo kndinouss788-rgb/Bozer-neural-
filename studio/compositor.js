@@ -3,7 +3,8 @@
  const W=1280,H=720,PROJECT_KEY='bozerNeuralCompositor.v1',DB_NAME='bozer-neural-compositor-assets';
  const $=id=>document.getElementById(id),canvas=$('composite'),ctx=canvas.getContext('2d');
  const ui={list:$('layerList'),count:$('imageCount'),status:$('saveStatus'),empty:$('emptyInspector'),controls:$('controls'),title:$('selectedTitle'),selection:$('selectionStatus'),x:$('posX'),y:$('posY'),scale:$('scale'),scaleValue:$('scaleValue'),rotation:$('rotation'),rotationValue:$('rotationValue'),opacity:$('opacity'),opacityValue:$('opacityValue'),visibility:$('toggleVisibility'),lock:$('toggleLock'),up:$('moveUp'),down:$('moveDown'),remove:$('deleteLayer'),toast:$('toast'),size:$('exportSize')};
- let layers=[],selectedId=null,drag=null,toastTimer=null,playFrame=null,playStart=0,playOrigin=0,currentTime=0;\n const timeline=window.BozerCompositeTimeline;
+ let layers=[],selectedId=null,drag=null,toastTimer=null,playFrame=null,playStart=0,playOrigin=0,currentTime=0;
+ const timeline=window.BozerCompositeTimeline;
  const id=()=>('image-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
  function notify(message){ui.toast.textContent=message;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),2300);}
  function dbOpen(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB indisponible'));return;}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
