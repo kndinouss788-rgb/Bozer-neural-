@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f3f5f6">
 <title>BOZER NEURAL — Compositeur 2D + 3D</title>
 <link rel="stylesheet" href="./compositor.css">
-<script defer src="./compositor.js"></script>
+<script defer src="./compositor-timeline.js"></script>\n<script defer src="./compositor.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -24,7 +24,7 @@
 <section class="stage-panel">
 <div class="stage-head"><div><span class="eyebrow">APERÇU DU COMPOSITING</span><strong>Image finale · 16:9</strong></div><span>Glisse un élément pour le déplacer</span></div>
 <div class="stage-wrap"><canvas id="composite" width="1280" height="720" aria-label="Aperçu du compositing 2D et 3D"></canvas></div>
-<div class="stage-foot"><span>1280 × 720 · plan de travail</span><span id="selectionStatus">Aucun calque sélectionné</span></div>
+<div class="timeline-tools"><label>Temps (s) <input id="timelineTime" type="number" min="0" max="300" step="0.1" value="0"></label><button id="captureKeyframe" disabled>＋ Capturer la clé du calque</button><button id="playTimeline">▶ Lire</button><span id="keyframeStatus">0.0 s</span></div>\n<div class="stage-foot"><span>1280 × 720 · plan de travail</span><span id="selectionStatus">Aucun calque sélectionné</span></div>
 </section>
 <aside class="panel inspector">
 <div class="panel-head"><div><span class="eyebrow">RÉGLAGES</span><h2 id="selectedTitle">Aucun calque</h2></div></div>

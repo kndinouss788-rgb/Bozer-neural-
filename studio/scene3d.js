@@ -114,14 +114,24 @@ function addLoadedAsset(gltf,entry){
 async function importModel(file){
  if(!file)return;
  if(!file.name.toLowerCase().endsWith('.glb')){setStatus('Choisis un fichier .glb autonome.');return;}
+ if(!Number.isFinite(file.size)||file.size<=0||file.size>150*1024*1024){setStatus('Fichier vide ou trop volumineux (limite 150 Mo).');return;}
  try{
-  const buffer=await file.arrayBuffer(),entry={id:makeId(),name:file.name.replace(/\.glb$/i,'')};
+  const buffer=await file.arrayBuffer();
+  if(buffer.byteLength<20||buffer.byteLength>150*1024*1024)throw new Error('Taille GLB invalide.');
+  const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
+  const root=gltf.scene||gltf.scenes?.[0];
+  if(!root)throw new Error('Aucune scène dans ce GLB.');
+  const entry={id:makeId(),name:file.name.replace(/\.glb$/i,'')};
   await putAssetFile(entry.id,file.name,buffer);
-  loader.parse(buffer,'',gltf=>{
-   try{addLoadedAsset(gltf,entry);assetEntries.push(entry);saveAssetIndex();saveLocal();setStatus(entry.name+' importé dans la bibliothèque locale.');}
-   catch(error){console.error(error);setStatus('Le modèle GLB n’a pas pu être ajouté.');}
-  },error=>{console.error(error);setStatus('Fichier GLB invalide ou non pris en charge.');});
- }catch(error){console.error(error);setStatus('Import impossible : stockage local indisponible.');}
+  try{
+   addLoadedAsset(gltf,entry);
+   assetEntries.push(entry);saveAssetIndex();saveLocal();
+   setStatus(entry.name+' importé dans la bibliothèque locale.');
+  }catch(error){
+   try{await removeAssetFile(entry.id);}catch(cleanupError){console.warn('Nettoyage GLB impossible',cleanupError);}
+   throw error;
+  }
+ }catch(error){console.error(error);setStatus(error.message==='Taille GLB invalide.'?'Fichier GLB vide ou invalide.':'Import GLB impossible : fichier invalide ou stockage indisponible.');}
 }
 async function restoreAssets(){
  let metadata=[];try{metadata=JSON.parse(localStorage.getItem(assetStoreKey)||'[]');}catch(e){}
