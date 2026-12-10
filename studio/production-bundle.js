@@ -34,5 +34,25 @@ function validate(bundle){
  if(!bundle.project||!Array.isArray(bundle.project.shots)||!bundle.workshops||typeof bundle.workshops!=='object'||!bundle.manifest||!Array.isArray(bundle.manifest.included)||!Array.isArray(bundle.manifest.unavailable))return {valid:false,reason:'Archive incomplète ou mal formée.'};
  return {valid:true,reason:''};
 }
-return {build,validate};
+function restore(bundle,storage){
+ const checked=validate(bundle);
+ if(!checked.valid)throw new TypeError(checked.reason);
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')throw new TypeError('Stockage local indisponible.');
+ const writes=[{key:'bozerNeuralProduction.v1',value:JSON.stringify(bundle.project)}];
+ SOURCES.forEach(source=>{
+  if(Object.prototype.hasOwnProperty.call(bundle.workshops,source.id)){
+   const value=bundle.workshops[source.id];
+   if(source.id==='scene3dAssets'&&!Array.isArray(value))throw new TypeError('Inventaire des médias 3D invalide.');
+   writes.push({key:source.key,value:JSON.stringify(value)});
+  }
+ });
+ const previous=writes.map(item=>({key:item.key,value:storage.getItem(item.key)}));
+ try{writes.forEach(item=>storage.setItem(item.key,item.value));}
+ catch(error){
+  for(let i=previous.length-1;i>=0;i--){try{if(previous[i].value===null)storage.removeItem(previous[i].key);else storage.setItem(previous[i].key,previous[i].value);}catch(rollbackError){}}
+  throw new Error('Restauration annulée : '+(error&&error.message?error.message:'écriture impossible'));
+ }
+ return {restored:writes.length,externalAssets:bundle.manifest.externalBinaryAssets.length,unavailable:bundle.manifest.unavailable.slice()};
+}
+return {build,validate,restore};
 });
