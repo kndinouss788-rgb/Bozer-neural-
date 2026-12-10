@@ -16,3 +16,25 @@ test('rejects unknown or incomplete bundles',()=>{
  assert.equal(bundle.validate({format:'other',version:1}).valid,false);
  assert.equal(bundle.validate({format:'bozer-neural-production-bundle',version:1,project:{shots:[]},workshops:{}}).valid,false);
 });
+
+test('restores project and workshop snapshots and reports external binaries',()=>{
+ const values={};const store={getItem:key=>Object.prototype.hasOwnProperty.call(values,key)?values[key]:null,setItem:(key,value)=>{values[key]=value;},removeItem:key=>{delete values[key];}};
+ const archive=bundle.build(project,storage({'bozerNeuralCompositor.v1':'{"layers":[1]}','bozerNeuralScene3D.assets.v1':'[{"id":"mesh"}]'}),new Date(0));
+ const result=bundle.restore(archive,store);
+ assert.equal(JSON.parse(values['bozerNeuralProduction.v1']).title,'Test');
+ assert.deepEqual(JSON.parse(values['bozerNeuralCompositor.v1']),{layers:[1]});
+ assert.equal(result.externalAssets,1);
+});
+test('rolls back local snapshots if a restore write fails',()=>{
+ const values={'bozerNeuralProduction.v1':'{"title":"old","shots":[]}'};let calls=0;
+ const store={getItem:key=>values[key]??null,setItem:(key,value)=>{calls++;if(calls===2)throw new Error('quota');values[key]=value;},removeItem:key=>{delete values[key];}};
+ const archive=bundle.build(project,storage({'bozerNeuralCompositor.v1':'{"layers":[]}'}),new Date(0));
+ assert.throws(()=>bundle.restore(archive,store),/Restauration annulée/);
+ assert.deepEqual(JSON.parse(values['bozerNeuralProduction.v1']),{title:'old',shots:[]});
+ assert.equal(values['bozerNeuralCompositor.v1'],undefined);
+});
+test('rejects invalid archives before changing storage',()=>{
+ let writes=0;const store={getItem:()=>null,setItem:()=>{writes++;}};
+ assert.throws(()=>bundle.restore({format:'bad'},store),/Format/);
+ assert.equal(writes,0);
+});
