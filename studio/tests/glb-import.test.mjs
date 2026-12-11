@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {decodeGlbFile} from '../glb-import.mjs';
+const file=(o={})=>({name:'aren.glb',size:4,async arrayBuffer(){return new ArrayBuffer(4);},...o});
+const loader={parse(b,p,ok){ok({scene:{name:'root'}});}};
+test('decodes valid GLB before returning its scene and bytes',async()=>{const r=await decodeGlbFile(file(),loader);assert.equal(r.buffer.byteLength,4);assert.equal(r.gltf.scene.name,'root');});
+test('rejects wrong extension without reading',async()=>{let read=false;await assert.rejects(decodeGlbFile(file({name:'model.obj',arrayBuffer:async()=>{read=true;}}),loader),/\.glb/);assert.equal(read,false);});
+test('rejects empty and oversized inputs',async()=>{await assert.rejects(decodeGlbFile(file({size:0}),loader),/Taille/);await assert.rejects(decodeGlbFile(file({size:20}),loader,10),/Taille/);});
+test('rejects decoder errors',async()=>{await assert.rejects(decodeGlbFile(file(),{parse(b,p,ok,fail){fail(new Error('bad glb'));}}),/bad glb/);});
+test('rejects decoded assets without a scene',async()=>{await assert.rejects(decodeGlbFile(file(),{parse(b,p,ok){ok({scenes:[]});}}),/Aucune scène/);});
