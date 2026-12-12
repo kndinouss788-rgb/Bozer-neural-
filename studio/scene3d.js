@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { decodeGlbFile } from './glb-import.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
@@ -113,15 +114,19 @@ function addLoadedAsset(gltf,entry){
 }
 async function importModel(file){
  if(!file)return;
- if(!file.name.toLowerCase().endsWith('.glb')){setStatus('Choisis un fichier .glb autonome.');return;}
+ let entry=null,stored=false;
  try{
-  const buffer=await file.arrayBuffer(),entry={id:makeId(),name:file.name.replace(/\.glb$/i,'')};
-  await putAssetFile(entry.id,file.name,buffer);
-  loader.parse(buffer,'',gltf=>{
-   try{addLoadedAsset(gltf,entry);assetEntries.push(entry);saveAssetIndex();saveLocal();setStatus(entry.name+' importé dans la bibliothèque locale.');}
-   catch(error){console.error(error);setStatus('Le modèle GLB n’a pas pu être ajouté.');}
-  },error=>{console.error(error);setStatus('Fichier GLB invalide ou non pris en charge.');});
- }catch(error){console.error(error);setStatus('Import impossible : stockage local indisponible.');}
+  const {buffer,gltf}=await decodeGlbFile(file,loader);
+  entry={id:makeId(),name:file.name.replace(/\.glb$/i,'')};
+  await putAssetFile(entry.id,file.name,buffer);stored=true;
+  addLoadedAsset(gltf,entry);
+  assetEntries.push(entry);saveAssetIndex();saveLocal();
+  setStatus(entry.name+' importé dans la bibliothèque locale.');
+ }catch(error){
+  if(stored&&entry){try{await removeAssetFile(entry.id);}catch(cleanupError){console.error('Nettoyage asset impossible',cleanupError);}}
+  console.error(error);
+  setStatus(error?.message||'Import GLB impossible.');
+ }
 }
 async function restoreAssets(){
  let metadata=[];try{metadata=JSON.parse(localStorage.getItem(assetStoreKey)||'[]');}catch(e){}

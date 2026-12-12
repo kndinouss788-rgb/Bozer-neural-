@@ -1,0 +1,8 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.BozerCompositeTimeline=api;})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const FIELDS=['x','y','scale','rotation','opacity'];
+function normalize(frames){return (Array.isArray(frames)?frames:[]).filter(f=>f&&Number.isFinite(Number(f.time))&&FIELDS.every(k=>Number.isFinite(Number(f[k])))).map(f=>({time:Math.max(0,Number(f.time)),...Object.fromEntries(FIELDS.map(k=>[k,Number(f[k])]))})).sort((a,b)=>a.time-b.time);}
+function sample(frames,time){const list=normalize(frames);if(!list.length)return null;const t=Math.max(0,Number(time)||0);if(t<=list[0].time)return {...list[0]};if(t>=list[list.length-1].time)return {...list[list.length-1]};let i=0;while(i<list.length-1&&list[i+1].time<t)i++;const a=list[i],b=list[i+1],u=(t-a.time)/(b.time-a.time);const out={time:t};for(const k of FIELDS)out[k]=a[k]+(b[k]-a[k])*u;return out;}
+function upsert(frames,frame){const next=normalize(frames),t=Math.max(0,Number(frame.time)||0),value={time:t};for(const k of FIELDS){if(!Number.isFinite(Number(frame[k])))throw new TypeError('Valeur de clé invalide : '+k);value[k]=Number(frame[k]);}const index=next.findIndex(f=>Math.abs(f.time-t)<1e-6);if(index>=0)next[index]=value;else next.push(value);return next.sort((a,b)=>a.time-b.time);}
+return {normalize,sample,upsert};
+});

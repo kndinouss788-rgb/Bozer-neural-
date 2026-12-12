@@ -3,7 +3,8 @@
  const W=1280,H=720,PROJECT_KEY='bozerNeuralCompositor.v1',DB_NAME='bozer-neural-compositor-assets';
  const $=id=>document.getElementById(id),canvas=$('composite'),ctx=canvas.getContext('2d');
  const ui={list:$('layerList'),count:$('imageCount'),status:$('saveStatus'),empty:$('emptyInspector'),controls:$('controls'),title:$('selectedTitle'),selection:$('selectionStatus'),x:$('posX'),y:$('posY'),scale:$('scale'),scaleValue:$('scaleValue'),rotation:$('rotation'),rotationValue:$('rotationValue'),opacity:$('opacity'),opacityValue:$('opacityValue'),visibility:$('toggleVisibility'),lock:$('toggleLock'),up:$('moveUp'),down:$('moveDown'),remove:$('deleteLayer'),toast:$('toast'),size:$('exportSize')};
- let layers=[],selectedId=null,drag=null,toastTimer=null;
+ let layers=[],selectedId=null,drag=null,toastTimer=null,playFrame=null,playStart=0,playOrigin=0,currentTime=0;
+ const timeline=window.BozerCompositeTimeline;
  const id=()=>('image-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
  function notify(message){ui.toast.textContent=message;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),2300);}
  function dbOpen(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB indisponible'));return;}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
@@ -23,7 +24,7 @@
   ctx.clearRect(0,0,W,H);
   layers.forEach(layer=>{
    if(!layer.visible||!layer.image)return;
-   ctx.save();ctx.globalAlpha=layer.opacity;ctx.translate(layer.x+layer.width/2,layer.y+layer.height/2);ctx.rotate(layer.rotation*Math.PI/180);ctx.drawImage(layer.image,-layer.width*layer.scale/2,-layer.height*layer.scale/2,layer.width*layer.scale,layer.height*layer.scale);ctx.restore();
+   ctx.save();const pose=timeline.sample(layer.keyframes||[],currentTime)||layer;ctx.globalAlpha=pose.opacity;ctx.translate(pose.x+layer.width/2,pose.y+layer.height/2);ctx.rotate(pose.rotation*Math.PI/180);ctx.drawImage(layer.image,-layer.width*pose.scale/2,-layer.height*pose.scale/2,layer.width*pose.scale,layer.height*pose.scale);ctx.restore();
   });
   const layer=selected();
   if(showSelection&&layer&&layer.visible){
@@ -42,7 +43,7 @@
    row.append(select,visible,lock);ui.list.append(row);
   });
  }
- function selectLayer(key){selectedId=key;render();ui.selection.textContent=selected()?.name||'Aucun calque sélectionné';}
+ function selectLayer(key){selectedId=key;render();ui.selection.textContent=selected()?.name||'Aucun calque sélectionné';$('captureKeyframe').disabled=!selected();}
  function fillInspector(){
   const layer=selected();ui.empty.hidden=!!layer;ui.controls.hidden=!layer;ui.title.textContent=layer?.name||'Aucun calque';
   if(!layer)return;
@@ -114,8 +115,14 @@
   try{const out=output.getContext('2d');out.scale(width/W,height/H);drawTo(out);output.toBlob(blob=>{if(!blob){notify('Export PNG impossible à cette résolution.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bozer-neural-composite-'+width+'px.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);notify('Composite PNG exporté.');},'image/png');}
   catch(error){console.error(error);notify('Mémoire insuffisante : essaie une résolution plus petite.');}
  }
- function drawTo(target){layers.forEach(layer=>{if(!layer.visible||!layer.image)return;target.save();target.globalAlpha=layer.opacity;target.translate(layer.x+layer.width/2,layer.y+layer.height/2);target.rotate(layer.rotation*Math.PI/180);target.drawImage(layer.image,-layer.width*layer.scale/2,-layer.height*layer.scale/2,layer.width*layer.scale,layer.height*layer.scale);target.restore();});}
+ function drawTo(target){layers.forEach(layer=>{if(!layer.visible||!layer.image)return;const pose=timeline.sample(layer.keyframes||[],currentTime)||layer;target.save();target.globalAlpha=pose.opacity;target.translate(pose.x+layer.width/2,pose.y+layer.height/2);target.rotate(pose.rotation*Math.PI/180);target.drawImage(layer.image,-layer.width*pose.scale/2,-layer.height*pose.scale/2,layer.width*pose.scale,layer.height*pose.scale);target.restore();});}
  $('exportPng').addEventListener('click',exportComposite);
+ const timeInput=$('timelineTime'),keyButton=$('captureKeyframe'),playButton=$('playTimeline'),keyStatus=$('keyframeStatus');
+ function setTime(value){currentTime=Math.max(0,Math.min(300,Number(value)||0));timeInput.value=String(currentTime);draw(true);keyStatus.textContent=currentTime.toFixed(1)+' s';}
+ timeInput.addEventListener('input',()=>setTime(timeInput.value));
+ keyButton.addEventListener('click',()=>{const layer=selected();if(!layer)return;layer.keyframes=timeline.upsert(layer.keyframes||[],{time:currentTime,x:layer.x,y:layer.y,scale:layer.scale,rotation:layer.rotation,opacity:layer.opacity});save();render();notify('Clé d’animation enregistrée.');});
+ function stopTimeline(){if(playFrame!==null)cancelAnimationFrame(playFrame);playFrame=null;playButton.textContent='▶ Lire';}
+ playButton.addEventListener('click',()=>{if(playFrame!==null){stopTimeline();return;}const end=Math.max(0,...layers.flatMap(l=>(l.keyframes||[]).map(k=>k.time)));if(end<=0){notify('Ajoute au moins une clé à un temps supérieur à zéro.');return;}playStart=performance.now();playOrigin=currentTime;playButton.textContent='Ⅱ Arrêter';const tick=now=>{setTime((playOrigin+(now-playStart)/1000)%(end||1));playFrame=requestAnimationFrame(tick);};playFrame=requestAnimationFrame(tick);});
  async function restore(){
   try{
    const meta=JSON.parse(localStorage.getItem(PROJECT_KEY)||'null');

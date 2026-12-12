@@ -88,9 +88,28 @@
   elements.projectName.addEventListener('input',()=>{project.title=elements.projectName.value;save();});
   elements.fps.addEventListener('change',()=>{project.fps=Number(elements.fps.value)||24;save();renderStatsAndTimeline();});
   $('addShot').addEventListener('click',addShot);$('duplicateShot').addEventListener('click',duplicateShot);$('deleteShot').addEventListener('click',deleteShot);$('moveUp').addEventListener('click',()=>moveShot(-1));$('moveDown').addEventListener('click',()=>moveShot(1));
-  function exportProject(){const blob=new Blob([JSON.stringify(project,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bozer-neural-production.json';a.click();URL.revokeObjectURL(url);notify('Projet de production exporté.');}
+  function exportProject(){try{const archive=window.BozerProductionBundle.build(project,localStorage);const blob=new Blob([JSON.stringify(archive,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bozer-neural-production-bundle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);const missing=archive.manifest.unavailable.length;const external=archive.manifest.externalBinaryAssets.length;notify('Archive exportée · '+archive.manifest.included.length+' ateliers · '+missing+' absents · '+external+' médias externes.');}catch(error){notify('Export impossible : '+error.message);}}
   function importProject(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result||'{}'));const validation=window.BozerProductionProjectValidation(data);if(!validation.valid)throw new Error(validation.errors.slice(0,3).join(' '));const nextProject={title:typeof data.title==='string'?data.title:'Projet importé',fps:Number(data.fps)||24,shots:data.shots.map(makeShot)};project=nextProject;activeId=project.shots[0]?.id||null;elements.projectName.value=project.title;elements.fps.value=String(project.fps);save();render();notify('Projet importé.');}catch(e){notify(e instanceof SyntaxError?'Fichier JSON illisible.':'Projet refusé : '+(e.message||'données invalides'));}elements.importFile.value='';};reader.onerror=()=>notify('Lecture du fichier impossible.');reader.readAsText(file);}
-  $('exportBtn').addEventListener('click',exportProject);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',()=>{const file=$('importFile').files?.[0];if(file)importProject(file);});
+  function importBundle(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const archive=JSON.parse(String(reader.result||'{}'));
+   const result=window.BozerProductionBundle.restore(archive,localStorage);
+   project={title:archive.project.title||'Projet restauré',fps:Number(archive.project.fps)||24,shots:archive.project.shots.map(makeShot)};
+   activeId=project.shots[0]?.id||null;
+   elements.projectName.value=project.title;elements.fps.value=String(project.fps);render();
+   const warning=result.externalAssets?' Médias binaires externes non restaurés : '+result.externalAssets+'.':'';
+   notify('Archive restaurée · '+result.restored+' éléments locaux.'+warning);
+  }catch(error){notify('Restauration impossible : '+(error.message||'archive invalide'));}
+  elements.importBundleFile.value='';
+ };
+ reader.onerror=()=>notify('Lecture de l’archive impossible.');
+ reader.readAsText(file);
+}
+$('importBundleBtn').addEventListener('click',()=>$('importBundleFile').click());
+$('importBundleFile').addEventListener('change',()=>{const file=$('importBundleFile').files?.[0];if(file)importBundle(file);});
+$('exportBtn').addEventListener('click',exportProject);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',()=>{const file=$('importFile').files?.[0];if(file)importProject(file);});
   $('playAnimatic').addEventListener('click',()=>{if(previewing){clearInterval(previewTimer);previewTimer=null;previewing=false;$('playAnimatic').textContent='▶ Prévisualiser le rythme';return;}if(!project.shots.length){notify('Ajoute au moins un plan.');return;}previewing=true;let index=0;$('playAnimatic').textContent='Ⅱ Arrêter';const step=()=>{if(index>=project.shots.length){clearInterval(previewTimer);previewTimer=null;previewing=false;$('playAnimatic').textContent='▶ Prévisualiser le rythme';return;}select(project.shots[index].id);const current=project.shots[index++];previewTimer=setTimeout(step,Math.max(500,current.duration*1000));};step();});
   window.addEventListener('beforeunload',()=>{if(previewTimer)clearTimeout(previewTimer);});
   render();
