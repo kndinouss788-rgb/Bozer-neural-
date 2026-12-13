@@ -38,3 +38,21 @@ test('rejects invalid archives before changing storage',()=>{
  assert.throws(()=>bundle.restore({format:'bad'},store),/Format/);
  assert.equal(writes,0);
 });
+
+test('rejects inconsistent manifests and duplicated asset identifiers before restore',()=>{
+ const archive=bundle.build(project,storage({'bozerNeuralScene3D.assets.v1':'[{"id":"asset-1"},{"id":"asset-1"}]'}),new Date(0));
+ assert.equal(bundle.validate(archive).valid,false);
+ const clean=bundle.build(project,storage({'bozerNeuralCompositor.v1':'{"layers":[]}'}),new Date(0));
+ clean.manifest.included.push('scene3d');
+ assert.equal(bundle.validate(clean).valid,false);
+ let writes=0;const store={getItem:()=>null,setItem:()=>{writes++;},removeItem:()=>{}};
+ assert.throws(()=>bundle.restore(clean,store),/Manifeste/);
+ assert.equal(writes,0);
+});
+test('rejects duplicate shot IDs and out-of-range durations',()=>{
+ const archive=bundle.build(project,storage({}),new Date(0));
+ archive.project.shots.push({...archive.project.shots[0]});
+ assert.equal(bundle.validate(archive).valid,false);
+ archive.project.shots=[{id:'long',duration:121}];
+ assert.equal(bundle.validate(archive).valid,false);
+});
