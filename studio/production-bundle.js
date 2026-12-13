@@ -30,8 +30,31 @@ function build(project,storage,now){
  };
 }
 function validate(bundle){
- if(!bundle||typeof bundle!=='object'||bundle.format!=='bozer-neural-production-bundle'||bundle.version!==1)return {valid:false,reason:'Format de bundle BOZER NEURAL inconnu.'};
- if(!bundle.project||!Array.isArray(bundle.project.shots)||!bundle.workshops||typeof bundle.workshops!=='object'||!bundle.manifest||!Array.isArray(bundle.manifest.included)||!Array.isArray(bundle.manifest.unavailable))return {valid:false,reason:'Archive incomplète ou mal formée.'};
+ const fail=reason=>({valid:false,reason});
+ if(!bundle||typeof bundle!=='object'||bundle.format!=='bozer-neural-production-bundle'||bundle.version!==1)return fail('Format de bundle BOZER NEURAL inconnu.');
+ if(!bundle.project||!Array.isArray(bundle.project.shots)||bundle.project.shots.length>500||!bundle.workshops||typeof bundle.workshops!=='object'||Array.isArray(bundle.workshops)||!bundle.manifest||!Array.isArray(bundle.manifest.included)||!Array.isArray(bundle.manifest.unavailable)||!Array.isArray(bundle.manifest.externalBinaryAssets))return fail('Archive incomplète ou mal formée.');
+ const allowed=new Set(SOURCES.map(source=>source.id));
+ const workshopIds=Object.keys(bundle.workshops);
+ if(workshopIds.some(id=>!allowed.has(id)))return fail('Atelier inconnu dans l’archive.');
+ const included=bundle.manifest.included,unavailable=bundle.manifest.unavailable;
+ if(new Set(included).size!==included.length||new Set(unavailable).size!==unavailable.length)return fail('Manifeste contenant des entrées dupliquées.');
+ if(included.length!==workshopIds.length||included.some(id=>!workshopIds.includes(id)))return fail('Manifeste incohérent avec les ateliers présents.');
+ if(unavailable.some(id=>!allowed.has(id)||included.includes(id))||included.length+unavailable.length!==SOURCES.length)return fail('Liste des ateliers absents incohérente.');
+ const shots=bundle.project.shots,ids=new Set();
+ for(const shot of shots){
+  if(!shot||typeof shot!=='object'||typeof shot.id!=='string'||!shot.id.trim()||ids.has(shot.id))return fail('Fiche de plan invalide ou identifiant dupliqué.');
+  ids.add(shot.id);
+  if(shot.duration!==undefined&&(!Number.isFinite(Number(shot.duration))||Number(shot.duration)<.5||Number(shot.duration)>120))return fail('Durée de plan invalide.');
+ }
+ const assets=bundle.workshops.scene3dAssets===undefined?[]:bundle.workshops.scene3dAssets;
+ if(!Array.isArray(assets))return fail('Inventaire des médias 3D invalide.');
+ const assetIds=new Set();
+ for(const asset of assets){
+  if(!asset||typeof asset.id!=='string'||!asset.id.trim()||assetIds.has(asset.id))return fail('Identifiant de média 3D invalide ou dupliqué.');
+  assetIds.add(asset.id);
+ }
+ const external=bundle.manifest.externalBinaryAssets;
+ if(external.length!==assets.length||external.some((asset,index)=>!asset||asset.id!==assets[index].id||asset.included!==false||asset.storage!=='local-indexeddb'))return fail('Manifeste des médias binaires incohérent.');
  return {valid:true,reason:''};
 }
 function restore(bundle,storage){
