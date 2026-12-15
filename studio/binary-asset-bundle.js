@@ -1,3 +1,8 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.BozerBinaryAssetBundle = api;
+})(typeof window !== 'undefined' ? window : globalThis, function () {
 'use strict';
 
 const MAX_ASSET_BYTES = 150 * 1024 * 1024;
@@ -82,4 +87,5 @@ function decodeAssetLibrary(assets) {
   });
 }
 
-module.exports = { encodeAsset, decodeAsset, encodeAssetLibrary, decodeAssetLibrary, MAX_ASSET_BYTES };
+return { encodeAsset, decodeAsset, encodeAssetLibrary, decodeAssetLibrary, MAX_ASSET_BYTES };
+});
