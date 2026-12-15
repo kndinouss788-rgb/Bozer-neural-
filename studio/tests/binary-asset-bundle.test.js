@@ -37,3 +37,14 @@ test('preserves typed-array slices without leaking adjacent bytes', () => {
   const [restored] = codec.decodeAssetLibrary([packed]);
   assert.deepEqual([...new Uint8Array(restored.buffer)], [1, 2, 3]);
 });
+
+test('exposes the codec as a browser global without CommonJS', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const source = fs.readFileSync(require.resolve('../binary-asset-bundle.js'), 'utf8');
+  const context = { window: {}, Uint8Array, ArrayBuffer, btoa: value => Buffer.from(value, 'binary').toString('base64'), atob: value => Buffer.from(value, 'base64').toString('binary') };
+  vm.runInNewContext(source, context);
+  assert.equal(typeof context.window.BozerBinaryAssetBundle.encodeAssetLibrary, 'function');
+  const [packed] = context.window.BozerBinaryAssetBundle.encodeAssetLibrary([{ id: 'browser', buffer: new Uint8Array([4, 5, 6]) }]);
+  assert.equal(packed.byteLength, 3);
+});
