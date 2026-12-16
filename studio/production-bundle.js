@@ -72,8 +72,16 @@ function restore(bundle,storage){
  const previous=writes.map(item=>({key:item.key,value:storage.getItem(item.key)}));
  try{writes.forEach(item=>storage.setItem(item.key,item.value));}
  catch(error){
-  for(let i=previous.length-1;i>=0;i--){try{if(previous[i].value===null)storage.removeItem(previous[i].key);else storage.setItem(previous[i].key,previous[i].value);}catch(rollbackError){}}
-  throw new Error('Restauration annulée : '+(error&&error.message?error.message:'écriture impossible'));
+  const rollbackFailures=[];
+  for(let i=previous.length-1;i>=0;i--){
+   try{
+    if(previous[i].value===null){if(typeof storage.removeItem!=='function')throw new Error('removeItem indisponible');storage.removeItem(previous[i].key);}
+    else storage.setItem(previous[i].key,previous[i].value);
+   }catch(rollbackError){rollbackFailures.push(previous[i].key);}
+  }
+  const detail=error&&error.message?error.message:'écriture impossible';
+  if(rollbackFailures.length)throw new Error('Restauration interrompue ('+detail+') et retour arrière incomplet pour : '+rollbackFailures.join(', '));
+  throw new Error('Restauration annulée, données précédentes rétablies : '+detail);
  }
  return {restored:writes.length,externalAssets:bundle.manifest.externalBinaryAssets.length,unavailable:bundle.manifest.unavailable.slice()};
 }
