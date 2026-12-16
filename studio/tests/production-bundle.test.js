@@ -56,3 +56,10 @@ test('rejects duplicate shot IDs and out-of-range durations',()=>{
  archive.project.shots=[{id:'long',duration:121}];
  assert.equal(bundle.validate(archive).valid,false);
 });
+
+test('reports rollback failures instead of claiming a successful recovery',()=>{
+ const values={'bozerNeuralProduction.v1':'{"title":"old","shots":[]}'};let calls=0;
+ const store={getItem:key=>values[key]??null,setItem:(key,value)=>{calls++;if(calls===2)throw new Error('quota');if(calls===3)throw new Error('rollback denied');values[key]=value;},removeItem:key=>{delete values[key];}};
+ const archive=bundle.build(project,storage({'bozerNeuralCompositor.v1':'{"layers":[]}'}),new Date(0));
+ assert.throws(()=>bundle.restore(archive,store),/retour arrière incomplet.*bozerNeuralProduction\\.v1/);
+});
