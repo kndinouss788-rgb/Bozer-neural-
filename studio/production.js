@@ -95,7 +95,9 @@
  reader.onload=()=>{
   try{
    const archive=JSON.parse(String(reader.result||'{}'));
-   const archiveCheck=window.BozerProductionBundle.validate(archive);\n   if(!archiveCheck.valid)throw new Error(archiveCheck.reason);\n   if(!Array.isArray(archive.binaryAssets))throw new Error('Archive sans médias binaires intégrés.');\n   const binaryCount=await window.BozerProductionBinaryBridge.restore(archive.binaryAssets,window.indexedDB,window.BozerBinaryAssetBundle);\n   const result=window.BozerProductionBundle.restore(archive,localStorage);
+   const archiveCheck=window.BozerProductionBundle.validate(archive);
+   if(!archiveCheck.valid)throw new Error(archiveCheck.reason);
+   if(!Array.isArray(archive.binaryAssets))throw new Error('Archive sans médias binaires intégrés.');\n   const binaryCount=await window.BozerProductionBinaryBridge.restore(archive.binaryAssets,window.indexedDB,window.BozerBinaryAssetBundle);\n   const result=window.BozerProductionBundle.restore(archive,localStorage);
    project={title:archive.project.title||'Projet restauré',fps:Number(archive.project.fps)||24,shots:archive.project.shots.map(makeShot)};
    activeId=project.shots[0]?.id||null;
    elements.projectName.value=project.title;elements.fps.value=String(project.fps);render();
