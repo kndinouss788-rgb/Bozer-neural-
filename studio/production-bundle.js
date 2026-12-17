@@ -57,7 +57,7 @@ function validate(bundle){
  const embedded=Array.isArray(bundle.binaryAssets)?bundle.binaryAssets:[];
  const embeddedIds=new Set();
  for(const asset of embedded){if(!asset||typeof asset.id!=='string'||embeddedIds.has(asset.id)||!Number.isInteger(asset.byteLength)||asset.byteLength<1||typeof asset.base64!=='string')return fail('Média binaire embarqué invalide ou dupliqué.');embeddedIds.add(asset.id);}
- if(external.length!==assets.length||external.some((asset,index)=>{if(!asset||asset.id!==assets[index].id)return true;return embeddedIds.has(asset.id)?asset.included!==true||asset.storage!=='bundle':asset.included!==false||asset.storage!=='local-indexeddb';})||embeddedIds.size!==external.length||external.some(asset=>!embeddedIds.has(asset.id)))return fail('Manifeste des médias binaires incohérent ou média manquant.');
+ if(external.length!==assets.length||external.some((asset,index)=>{if(!asset||asset.id!==assets[index].id)return true;return embeddedIds.has(asset.id)?asset.included!==true||asset.storage!=='bundle':asset.included!==false||asset.storage!=='local-indexeddb';})||Array.from(embeddedIds).some(id=>!external.some(asset=>asset.id===id)))return fail('Manifeste des médias binaires incohérent ou média manquant.');
  return {valid:true,reason:''};
 }
 function restore(bundle,storage){
