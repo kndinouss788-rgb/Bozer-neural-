@@ -56,10 +56,10 @@ function openAssetDb(){
   request.onerror=()=>reject(request.error||new Error('Ouverture IndexedDB impossible'));
  });
 }
-async function putAssetFile(id,name,buffer){
+async function putAssetFile(id,name,buffer,mimeType){
  const db=await openAssetDb();
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction('models','readwrite');tx.objectStore('models').put({id,name,buffer});
+  const tx=db.transaction('models','readwrite');tx.objectStore('models').put({id,name,mimeType:mimeType||'model/gltf-binary',buffer});
   tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('Écriture asset impossible'));};
  });
 }
@@ -118,7 +118,7 @@ async function importModel(file){
  try{
   const {buffer,gltf}=await decodeGlbFile(file,loader);
   entry={id:makeId(),name:file.name.replace(/\.glb$/i,'')};
-  await putAssetFile(entry.id,file.name,buffer);stored=true;
+  await putAssetFile(entry.id,file.name,buffer,entry.mimeType);stored=true;
   addLoadedAsset(gltf,entry);
   assetEntries.push(entry);saveAssetIndex();saveLocal();
   setStatus(entry.name+' importé dans la bibliothèque locale.');
