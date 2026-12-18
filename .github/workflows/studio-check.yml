@@ -30,6 +30,8 @@ jobs:
           node --check studio/scene3d.js
           node --check studio/production.js
           node --check studio/compositor.js
+          node --check studio/compositor-timeline.js
+          node --test studio/tests/*.test.js
       - name: Check HTML controls referenced by JavaScript
         run: |
           node <<'NODE'

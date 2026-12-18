@@ -28,6 +28,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Test film audio envelope scheduling
+        run: node --test studio/tests/*.test.js
       - name: Test film project import validation
         run: node --test studio/tests/*.test.js
       - name: Check JavaScript syntax
