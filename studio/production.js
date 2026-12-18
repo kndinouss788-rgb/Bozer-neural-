@@ -90,23 +90,33 @@
   $('addShot').addEventListener('click',addShot);$('duplicateShot').addEventListener('click',duplicateShot);$('deleteShot').addEventListener('click',deleteShot);$('moveUp').addEventListener('click',()=>moveShot(-1));$('moveDown').addEventListener('click',()=>moveShot(1));
   async function exportProject(){try{const archive=window.BozerProductionBundle.build(project,localStorage);const index=JSON.parse(localStorage.getItem('bozerNeuralScene3D.assets.v1')||'[]');archive.binaryAssets=await window.BozerProductionBinaryBridge.collect(index,window.indexedDB,window.BozerBinaryAssetBundle);archive.manifest.externalBinaryAssets=archive.manifest.externalBinaryAssets.map(asset=>({...asset,storage:'bundle',included:true}));archive.manifest.note='Les médias binaires listés sont intégrés à cette archive.';const blob=new Blob([JSON.stringify(archive)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bozer-neural-production-bundle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Archive exportée · '+archive.manifest.included.length+' ateliers · '+archive.binaryAssets.length+' médias binaires intégrés.');}catch(error){notify('Export impossible : '+error.message);}}
   function importProject(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result||'{}'));const validation=window.BozerProductionProjectValidation(data);if(!validation.valid)throw new Error(validation.errors.slice(0,3).join(' '));const nextProject={title:typeof data.title==='string'?data.title:'Projet importé',fps:Number(data.fps)||24,shots:data.shots.map(makeShot)};project=nextProject;activeId=project.shots[0]?.id||null;elements.projectName.value=project.title;elements.fps.value=String(project.fps);save();render();notify('Projet importé.');}catch(e){notify(e instanceof SyntaxError?'Fichier JSON illisible.':'Projet refusé : '+(e.message||'données invalides'));}elements.importFile.value='';};reader.onerror=()=>notify('Lecture du fichier impossible.');reader.readAsText(file);}
-  function importBundle(file){
+  async function importBundle(file){
  const reader=new FileReader();
- reader.onload=()=>{
+ reader.onload=async()=>{
   try{
    const archive=JSON.parse(String(reader.result||'{}'));
    const archiveCheck=window.BozerProductionBundle.validate(archive);
-   if(!archiveCheck.valid)throw new Error(archiveCheck.reason);
-   if(!Array.isArray(archive.binaryAssets))throw new Error('Archive sans médias binaires intégrés.');\n   const binaryCount=await window.BozerProductionBinaryBridge.restore(archive.binaryAssets,window.indexedDB,window.BozerBinaryAssetBundle);\n   const result=window.BozerProductionBundle.restore(archive,localStorage);
-   project={title:archive.project.title||'Projet restauré',fps:Number(archive.project.fps)||24,shots:archive.project.shots.map(makeShot)};
+   if(!archiveCheck.valid)throw new Error(archiveCheck.reason||'Archive invalide.');
+   if(!Array.isArray(archive.binaryAssets))throw new Error('Archive sans médias binaires intégrés.');
+   const projectCheck=window.BozerProductionProjectValidation(archive.project);
+   if(!projectCheck.valid)throw new Error(projectCheck.errors.slice(0,3).join(' '));
+   const nextProject={title:archive.project.title||'Projet restauré',fps:Number(archive.project.fps)||24,shots:archive.project.shots.map(makeShot)};
+   const result=window.BozerProductionBundle.restore(archive,localStorage);
+   const binaryCount=await window.BozerProductionBinaryBridge.restore(archive.binaryAssets,window.indexedDB,window.BozerBinaryAssetBundle);
+   project=nextProject;
    activeId=project.shots[0]?.id||null;
-   elements.projectName.value=project.title;elements.fps.value=String(project.fps);render();
-   const warning=result.externalAssets?' Médias binaires externes non restaurés : '+result.externalAssets+'.':'';
-   notify('Archive restaurée · '+result.restored+' éléments locaux.'+warning);
-  }catch(error){notify('Restauration impossible : '+(error.message||'archive invalide'));}
+   elements.projectName.value=project.title;
+   elements.fps.value=String(project.fps);
+   save();
+   render();
+   const warning=result.externalAssets?' Médias externes non restaurés : '+result.externalAssets+'.':'';
+   notify('Archive restaurée · '+result.restored+' éléments locaux · '+binaryCount+' médias binaires.'+warning);
+  }catch(error){
+   notify('Restauration impossible : '+(error.message||'archive invalide'));
+  }
   elements.importBundleFile.value='';
  };
- reader.onerror=()=>notify('Lecture de l’archive impossible.');
+ reader.onerror=()=>{notify('Lecture de l’archive impossible.');elements.importBundleFile.value='';};
  reader.readAsText(file);
 }
 $('importBundleBtn').addEventListener('click',()=>$('importBundleFile').click());
