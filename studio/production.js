@@ -101,8 +101,8 @@
    const projectCheck=window.BozerProductionProjectValidation(archive.project);
    if(!projectCheck.valid)throw new Error(projectCheck.errors.slice(0,3).join(' '));
    const nextProject={title:archive.project.title||'Projet restauré',fps:Number(archive.project.fps)||24,shots:archive.project.shots.map(makeShot)};
-   const result=window.BozerProductionBundle.restore(archive,localStorage);
    const binaryCount=await window.BozerProductionBinaryBridge.restore(archive.binaryAssets,window.indexedDB,window.BozerBinaryAssetBundle);
+   const result=window.BozerProductionBundle.restore(archive,localStorage);
    project=nextProject;
    activeId=project.shots[0]?.id||null;
    elements.projectName.value=project.title;
